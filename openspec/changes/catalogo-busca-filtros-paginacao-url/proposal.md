@@ -1,20 +1,20 @@
 ## Why
 
-A rota `/` ainda é um placeholder. O colecionador precisa encontrar NFTs por busca, coleção, categoria, faixa de preço e disponibilidade, ordenar e paginar, e poder recarregar a página, voltar com o botão do navegador ou compartilhar o link sem perder o recorte que estava vendo. Hoje só o contrato da API (`nftListQuerySchema`) e o mock existem; falta o comportamento do lado do usuário, com a URL como fonte da verdade.
+A rota `/` ainda é um placeholder. O colecionador precisa buscar, filtrar, ordenar e paginar NFTs e poder recarregar, voltar no histórico ou compartilhar o link sem perder o recorte. O contrato da API e o mock já existem; falta o comportamento da tela, com a URL como fonte da verdade. Decisões em `docs/adr/0001-estado-do-catalogo-na-url.md`; spec enxuta em `docs/specs/catalogo-listagem.md`.
 
 ## What Changes
 
-- Busca por texto, filtros combináveis (coleção, categoria, faixa de preço em ETH, apenas disponíveis), abas (Todos / Novos lançamentos / Em alta), ordenação e paginação, todos refletidos nos parâmetros de busca da URL.
-- Qualquer mudança de filtro, busca, aba ou ordenação reinicia a página para 1.
-- Parâmetros inválidos ou fora do domínio na URL são normalizados (descartados ou trazidos ao padrão) em vez de quebrar a tela.
-- A listagem cancela a requisição anterior e descarta respostas obsoletas, comparando o eco `query` da resposta com os parâmetros atuais.
-- Estados visíveis de carregamento (skeleton), vazio, erro (com nova tentativa manual), sucesso e atualização em segundo plano.
-- Fora de escopo: detalhe do NFT, favoritos, carrinho, tempo real na UI (fatia 7), hero, blog e promos. Nenhum código do contexto Compra é alterado.
+- Busca, filtros combináveis (coleção, categoria, faixa de preço, somente disponíveis), abas, ordenação e página nos search params da rota `/`.
+- Mudança de busca, filtro, aba ou ordenação reinicia a página; a faixa de preço só é aplicada em "Aplicar".
+- Parâmetros inválidos são descartados individualmente; página acima do total vira a última página.
+- Respostas obsoletas são descartadas por `signal`, chave normalizada e comparação do eco `query`; `keepPreviousData` mantém a grade.
+- Estados de carregamento (skeleton), atualização, vazio, erro com "Tentar novamente" e sucesso; 12 itens por página.
+- Fora de escopo: filtro Rede, contagens, slider, hero/destaques, detalhe, favoritos, carrinho, `nft.updated` no cache, E2E.
 
 ## Capabilities
 
 ### New Capabilities
-- `catalogo-listagem`: listagem do catálogo de NFTs com busca, filtros combináveis, ordenação e paginação na URL, e seus estados de carregamento, vazio, erro e atualização.
+- `catalogo-listagem`: listagem do catálogo com busca, filtros, ordenação e paginação na URL, e seus estados.
 
 ### Modified Capabilities
 
@@ -22,6 +22,5 @@ A rota `/` ainda é um placeholder. O colecionador precisa encontrar NFTs por bu
 
 ## Impact
 
-- Contexto único: Catálogo. Código novo em `src/catalogo/` (tela, hooks, schema de busca da URL) e a rota `/` em `src/router.tsx` passa a usar essa tela.
-- Reutiliza, sem alterar: contrato `nftListQuerySchema`/`nftListResponseSchema`, `listNfts`/`getNftFacets` (`src/api/endpoints.ts`), `queryKeys.nfts`, componentes de `src/components/ui/`.
-- Sem mudanças em contratos, mocks ou no contexto Compra.
+- Contexto Catálogo: código novo em `src/catalogo/`; a rota `/` em `src/router.tsx` passa a usar a tela e o cabeçalho lê `q` da URL.
+- Reutiliza sem alterar `nftListQuerySchema`, `listNfts`/`getNftFacets`, `queryKeys.nfts` e `src/components/ui/`. Sem mudanças em contratos, mocks ou no contexto Compra.

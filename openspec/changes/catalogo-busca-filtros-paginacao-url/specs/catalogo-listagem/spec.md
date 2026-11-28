@@ -1,63 +1,48 @@
 ## ADDED Requirements
 
-### Requirement: Estado do catálogo na URL
-O sistema SHALL representar busca, filtros, aba, ordenação e página nos parâmetros de busca da URL da rota `/`, de modo que recarregar a página, voltar/avançar no histórico e abrir o link em outra aba reproduzam exatamente a mesma listagem.
+### Requirement: Estado do catálogo derivado da URL
+O sistema SHALL derivar busca, coleção, categoria, faixa de preço, disponibilidade, aba, ordenação e página exclusivamente dos search params da rota `/`, omitindo valores padrão, e SHALL descartar individualmente parâmetros inválidos, de modo que recarregar, usar o histórico ou compartilhar a URL reproduza a mesma listagem.
 
-#### Scenario: Recarregar preserva o recorte
-- **WHEN** o colecionador abre `/?q=ape&collection=Kurio%20Apes&sort=price-asc&page=2` e recarrega a página
-- **THEN** o campo de busca mostra "ape", o filtro de coleção "Kurio Apes" está marcado, a ordenação é "Menor preço" e a página 2 é exibida
+#### Scenario: Filtros combinados e restauração pelo histórico
+- **WHEN** o colecionador, em `/?page=2`, escolhe a coleção "Kurio Apes", informa o preço máximo "1.50", aciona "Aplicar", usa o botão voltar duas vezes e recarrega
+- **THEN** a URL volta a `/?page=2` e a página 2 do catálogo completo é exibida
 
-#### Scenario: Botão voltar desfaz o último filtro
-- **WHEN** o colecionador aplica o filtro de categoria "Arte" e depois usa o botão voltar do navegador
-- **THEN** a URL e a listagem retornam ao estado anterior, sem o filtro de categoria
+#### Scenario: Parâmetros inválidos são descartados
+- **WHEN** o colecionador abre `/?page=0&sort=xyz&collection=Kurio%20Apes`
+- **THEN** a listagem usa página 1 e ordenação padrão, mantém a coleção "Kurio Apes" e não exibe erro
 
-### Requirement: Filtros combináveis e reinício da página
-O sistema SHALL permitir combinar busca por texto, coleção, categoria, faixa de preço (mínimo e máximo em ETH), disponibilidade (todos ou apenas disponíveis) e aba (todos, novos lançamentos, em alta), e SHALL reiniciar a página para 1 sempre que busca, filtro, aba ou ordenação mudar. Mudar apenas a página SHALL manter os demais parâmetros.
+### Requirement: Mudança de filtro reinicia a página
+Quando busca, coleção, categoria, aba, ordenação, disponibilidade ou a faixa de preço (por "Aplicar") mudar, o sistema SHALL criar uma entrada no histórico preservando os demais parâmetros e removendo `page`; mudar só a página SHALL preservar todos os outros parâmetros.
 
-#### Scenario: Filtros combinados
-- **WHEN** o colecionador filtra por coleção "Kurio Apes" e preço máximo "1.50"
-- **THEN** a listagem mostra somente NFTs da coleção "Kurio Apes" com preço menor ou igual a 1.50 ETH, e o total refletido na paginação corresponde a esse conjunto
+#### Scenario: Trocar a aba na página 3
+- **WHEN** o colecionador está em `/?collection=Kurio%20Apes&page=3` e escolhe a aba "Em alta"
+- **THEN** a URL contém `collection=Kurio+Apes` e `tab=trending` e não contém `page`
 
-#### Scenario: Mudar filtro reinicia a página
-- **WHEN** o colecionador está na página 3 e altera a ordenação para "Menor preço"
-- **THEN** a URL passa a ter `page=1` (ou omite `page`) e a primeira página da nova ordenação é exibida
+### Requirement: Estado de carregamento
+Enquanto a consulta dos parâmetros atuais não tiver resposta, o sistema SHALL exibir skeletons com as dimensões da grade quando não houver dados anteriores, ou manter a grade anterior com um indicador `role="status"` quando houver.
 
-### Requirement: Ordenação e paginação
-O sistema SHALL oferecer as ordenações "Listados recentemente" (padrão), "Menor preço", "Maior preço" e "Nome", e SHALL paginar o resultado com navegação por números de página, exibindo apenas páginas existentes.
+#### Scenario: Primeira carga e troca de ordenação
+- **WHEN** o colecionador abre `/` e depois muda a ordenação
+- **THEN** skeletons aparecem na primeira carga e, na troca, a grade anterior permanece com o indicador "Atualizando" até a nova resposta
 
-#### Scenario: Ordenar por menor preço
-- **WHEN** o colecionador escolhe "Menor preço"
-- **THEN** os cards aparecem em ordem crescente de preço em ETH e a URL contém `sort=price-asc`
+### Requirement: Descarte de resposta obsoleta
+Se uma resposta tiver eco `query` diferente dos parâmetros atuais, o sistema SHALL não renderizá-la e SHALL manter o carregamento ou a grade anterior até a resposta correta; a consulta SHALL usar `signal` e chave de cache dos parâmetros normalizados.
 
-#### Scenario: Navegar para outra página
-- **WHEN** o colecionador clica na página 2 da paginação
-- **THEN** a URL contém `page=2` e a segunda página do mesmo recorte é exibida
+#### Scenario: Busca lenta ultrapassada por busca rápida
+- **WHEN** o colecionador busca "nomad" (resposta em 1200 ms) e, antes dela, busca "ape" (resposta em 80 ms)
+- **THEN** a grade mostra somente NFTs que casam com "ape" e a resposta de "nomad" nunca é renderizada
 
-### Requirement: Parâmetros inválidos na URL
-O sistema SHALL tratar parâmetros de busca inválidos sem quebrar a tela: valores desconhecidos de ordenação, aba ou disponibilidade voltam ao padrão, `page` não numérica ou menor que 1 vira 1, e preços que não sejam um valor em ETH válido são descartados. Uma página acima do total de páginas SHALL ser ajustada para a última página existente.
-
-#### Scenario: Parâmetros inválidos
-- **WHEN** o colecionador abre `/?sort=aleatorio&page=-4&minPrice=abc`
-- **THEN** a listagem é exibida com a ordenação padrão, na página 1 e sem filtro de preço mínimo
-
-#### Scenario: Página além do total
-- **WHEN** o colecionador abre `/?page=99` e o recorte tem 4 páginas
-- **THEN** a página 4 é exibida e a URL é corrigida para `page=4`
-
-### Requirement: Respostas obsoletas descartadas
-O sistema SHALL cancelar a requisição anterior ao mudar o recorte e SHALL exibir apenas a resposta cujo eco `query` corresponde aos parâmetros atuais da URL, ignorando respostas que cheguem fora de ordem.
-
-#### Scenario: Resposta lenta chega depois
-- **WHEN** o colecionador busca "ape" e, antes da resposta chegar, busca "nomad", e a resposta de "ape" chega por último
-- **THEN** a listagem mostra somente os resultados de "nomad"
-
-### Requirement: Estados da listagem
-O sistema SHALL exibir skeleton durante o primeiro carregamento, uma mensagem de lista vazia (com ação para limpar filtros) quando nenhum NFT corresponde ao recorte, uma mensagem de erro com botão de nova tentativa manual quando a requisição falha, e um indicador discreto de atualização em segundo plano ao mudar o recorte mantendo os cards anteriores visíveis até a nova resposta. Mensagens de estado SHALL ser anunciadas de forma acessível.
-
-#### Scenario: Nenhum resultado
-- **WHEN** o colecionador busca "zzzz"
-- **THEN** a tela mostra "Nenhum NFT encontrado" e a ação "Limpar filtros", que remove todos os parâmetros da URL
+### Requirement: Estados vazio, erro e página fora do intervalo
+Se a consulta retornar `total` 0, falhar, ou se `page` exceder `totalPages` com `total` maior que 0, o sistema SHALL, respectivamente, exibir o estado vazio (com "Limpar filtros" quando há filtros ativos), exibir a mensagem do erro com "Tentar novamente" que refaz a consulta, e substituir a URL pela última página.
 
 #### Scenario: Falha e nova tentativa
-- **WHEN** a requisição da listagem falha por erro de rede e o colecionador clica em "Tentar novamente"
-- **THEN** a requisição é refeita com os mesmos parâmetros e, havendo sucesso, a listagem é exibida
+- **WHEN** a primeira requisição de listagem falha com 503 e o colecionador aciona "Tentar novamente"
+- **THEN** a mensagem de erro aparece com o botão e, após a nova tentativa, a grade exibe 12 NFTs e a paginação mostra 4 páginas
+
+#### Scenario: Filtros sem resultado
+- **WHEN** o colecionador aplica uma combinação de filtros sem NFTs
+- **THEN** o estado vazio "Nenhum NFT encontrado" aparece com o botão "Limpar filtros", que remove os filtros
+
+#### Scenario: Página acima do total
+- **WHEN** o colecionador abre `/?page=99`
+- **THEN** a URL é substituída pela última página e a grade exibe seus NFTs
