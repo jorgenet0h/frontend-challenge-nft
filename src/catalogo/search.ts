@@ -99,6 +99,12 @@ export function hasActiveFilters(search: CatalogoSearch): boolean {
   )
 }
 
+/** Quantidade de filtros ativos: a faixa de preço conta 1 (mesmo com min e max); ordenação e página não contam. */
+export function countActiveFilters(search: CatalogoSearch): number {
+  const flags = [search.q, search.collection, search.category, search.minPrice || search.maxPrice, search.availability, search.tab]
+  return flags.filter(Boolean).length
+}
+
 /** Remove todos os filtros (mantém a ordenação) e volta à página 1. */
 export const CLEARED_FILTERS = {
   q: undefined,

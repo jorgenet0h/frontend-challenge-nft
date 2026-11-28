@@ -70,6 +70,7 @@ function WalletSection({
           key={`${wallet?.id ?? 'nova'}-${same}`}
           kind={kind}
           wallet={wallet}
+          main={main}
           initial={same && main ? { ...walletToForm(main), label: '' } : undefined}
         />
       ) : null}

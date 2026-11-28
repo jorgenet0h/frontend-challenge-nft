@@ -14,7 +14,7 @@ import { applyApiError, ensToLabel, labelToEns } from '../api-errors'
 import { Campo, CampoEns, CampoTexto, inputClass } from '../campos'
 import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
-import { walletFormSchema, type WalletFormValues } from './schemas'
+import { isSameWalletAddress, walletFormSchema, type WalletFormValues } from './schemas'
 
 export type WalletKind = Wallet['kind']
 
@@ -31,12 +31,15 @@ export function WalletForm({
   kind,
   wallet,
   initial,
+  main,
   onSaved,
 }: {
   kind: WalletKind
   wallet: Wallet | null
   /** Valores iniciais quando não há carteira (ex.: "Igual à carteira principal"). */
   initial?: WalletFormValues
+  /** Carteira principal do usuário; o endereço da secundária não pode repeti-la. */
+  main?: Wallet | null
   onSaved?: () => void
 }) {
   const uid = useId()
@@ -51,6 +54,14 @@ export function WalletForm({
 
   const onSubmit = form.handleSubmit(async (values) => {
     form.clearErrors('root')
+    if (main && isSameWalletAddress(values.address, main.address)) {
+      form.setError(
+        'address',
+        { type: 'validate', message: 'Este endereço já é o da carteira principal' },
+        { shouldFocus: true },
+      )
+      return
+    }
     const input = {
       label: values.label,
       address: values.address,
