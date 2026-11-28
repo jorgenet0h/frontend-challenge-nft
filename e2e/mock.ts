@@ -32,6 +32,22 @@ export async function mock<K extends keyof MockApi>(
   method: K,
   ...args: Parameters<MockApi[K]>
 ): Promise<Awaited<ReturnType<MockApi[K]>>> {
+  // Uma navegação concorrente (ex.: o service worker assumindo a página) destrói o contexto: repete a chamada.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await callMock(page, method, args)
+    } catch (error) {
+      if (attempt >= 3 || !String(error).includes('Execution context was destroyed')) throw error
+      await waitForMock(page)
+    }
+  }
+}
+
+async function callMock<K extends keyof MockApi>(
+  page: Page,
+  method: K,
+  args: Parameters<MockApi[K]>,
+): Promise<Awaited<ReturnType<MockApi[K]>>> {
   return (await page.evaluate(
     async ({ method, args }) => {
       const api = (window as unknown as MockWindow).__mock

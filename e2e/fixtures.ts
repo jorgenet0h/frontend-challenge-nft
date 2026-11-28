@@ -109,8 +109,7 @@ export async function logout(page: Page): Promise<void> {
     await page.getByRole('button', { name: 'Abrir menu' }).click()
     await page.getByRole('dialog', { name: 'Menu' }).getByRole('button', { name: 'Sair' }).click()
   } else {
-    await page.getByRole('button', { name: /^Menu do usuário/ }).click()
-    await page.getByRole('menuitem', { name: 'Sair' }).click()
+    await openUserMenu(page, 'Sair')
   }
 }
 
@@ -120,9 +119,16 @@ export async function goToAccountPage(page: Page, item: 'Meu perfil' | 'Carteira
     await page.getByRole('button', { name: 'Abrir menu' }).click()
     await page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: item }).click()
   } else {
-    await page.getByRole('button', { name: /^Menu do usuário/ }).click()
-    await page.getByRole('menuitem', { name: item }).click()
+    await openUserMenu(page, item)
   }
+}
+
+/** Abre o menu do usuário e escolhe um item; repete se o cabeçalho remontar no meio do clique. */
+async function openUserMenu(page: Page, item: string): Promise<void> {
+  await expect(async () => {
+    await page.getByRole('button', { name: /^Menu do usuário/ }).click({ timeout: 3_000 })
+    await page.getByRole('menuitem', { name: item }).click({ timeout: 3_000 })
+  }).toPass({ timeout: 20_000 })
 }
 
 /** Navegação SPA (sem recarregar): preserva o estado de runtime dos mocks e do socket. */
