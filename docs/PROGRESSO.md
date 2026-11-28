@@ -7,9 +7,11 @@
 
 - Fatia 1 (Design system): tokens (`scripts/extract-tokens.mjs`, `docs/fidelidade/tokens.json`, `@theme`), recortes dos NFTs (`scripts/extract-assets.mjs`), componentes em `src/components/ui/`, layout em `src/components/layout/`, rotas por código em `src/router.tsx`, `/styleguide`, fidelidade em `docs/fidelidade/design-system.md`, spec em `docs/specs/design-system.md`.
 
+- Fatia 2 (Auth): modais Login/Cadastro por URL (`?auth=&redirect=`), guarda de rotas privadas, sessão (restauração, limpeza de cache privado e ponto de extensão do realtime), carrinho de visitante + merge, contador no Header, logout, expiração. Spec em `docs/specs/auth.md`, fidelidade em `docs/fidelidade/auth.md`.
+
 ## Em andamento
 - Nada.
 
 ## Próximo
-- Fatia 2: Auth (modais Login/Cadastro; o Header já aceita `user`/`onSignIn`; `cartCount` entra na fatia 5).
-- Depois: Auth, Catálogo (RPI), Detalhe, Carrinho, Pagamento, Tempo real na UI, Perfil/Carteiras, A11y, E2E, Lighthouse, Docs.
+- Fatia 3: Catálogo (RPI).
+- Depois: Detalhe, Carrinho, Pagamento, Tempo real na UI, Perfil/Carteiras, A11y, E2E, Lighthouse, Docs.

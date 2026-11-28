@@ -5,11 +5,13 @@ import { Container } from '@/components/layout/container'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useUnavailable } from '@/components/ui/unavailable'
 import { cn } from '@/lib/utils'
 
 export interface HeaderUser {
   displayName: string
+  email?: string
   avatarUrl: string | null
 }
 
@@ -18,8 +20,10 @@ export interface HeaderProps {
   cartCount?: number
   /** Usuário autenticado; `null` mostra o botão "Entrar". */
   user?: HeaderUser | null
-  /** Acionado por "Entrar". Sem handler, mostra um aviso (o modal de login chega na fatia 2). */
+  /** Acionado por "Entrar" (abre o modal de login). Sem handler, mostra um aviso. */
   onSignIn?: () => void
+  /** Acionado por "Sair" no menu do usuário. */
+  onSignOut?: () => void
 }
 
 type NavKey = 'inicio' | 'mercado' | 'criadores' | 'aprenda'
@@ -41,7 +45,7 @@ function useActiveNav(): NavKey {
 const navItemClass =
   'relative flex h-17.25 cursor-pointer items-center border-b-[3px] border-transparent pt-0.75 text-base text-foreground transition-colors hover:text-accent'
 
-export function Header({ cartCount = 0, user = null, onSignIn }: HeaderProps) {
+export function Header({ cartCount = 0, user = null, onSignIn, onSignOut }: HeaderProps) {
   const active = useActiveNav()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const navigate = useNavigate()
@@ -110,17 +114,35 @@ export function Header({ cartCount = 0, user = null, onSignIn }: HeaderProps) {
             </Link>
 
             {user ? (
-              <Link
-                to="/profile"
-                aria-label={`Perfil de ${user.displayName}`}
-                className="hidden size-9 items-center justify-center overflow-hidden rounded-full bg-primary text-sm font-bold text-primary-foreground md:flex"
-              >
-                {user.avatarUrl ? (
-                  <img src={user.avatarUrl} alt="" className="size-full object-cover" />
-                ) : (
-                  user.displayName.slice(0, 1).toUpperCase()
-                )}
-              </Link>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={`Menu do usuário ${user.displayName}`}
+                    className="hidden size-9 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-primary text-sm font-bold text-primary-foreground md:flex"
+                  >
+                    {user.avatarUrl ? (
+                      <img src={user.avatarUrl} alt="" className="size-full object-cover" />
+                    ) : (
+                      user.displayName.slice(0, 1).toUpperCase()
+                    )}
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuLabel>{user.email ?? user.displayName}</DropdownMenuLabel>
+                  <DropdownMenuItem asChild>
+                    <Link to="/profile">Meu perfil</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/wallets">Carteiras</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => onSignOut?.()}>
+                    <LogOut className="size-4" aria-hidden="true" />
+                    Sair
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : (
               <Button onClick={signIn} className="hidden h-8.75 gap-1 px-2.25 text-base md:ml-2.5 md:inline-flex">
                 <LogOut className="size-5" aria-hidden="true" />
@@ -166,14 +188,32 @@ export function Header({ cartCount = 0, user = null, onSignIn }: HeaderProps) {
                     ),
                   )}
                   {user ? (
-                    <SheetClose asChild>
-                      <Link to="/profile" className="rounded-md px-2 py-3 text-base hover:bg-background">
-                        Meu perfil
-                      </Link>
-                    </SheetClose>
+                    <>
+                      <SheetClose asChild>
+                        <Link to="/profile" className="rounded-md px-2 py-3 text-base hover:bg-background">
+                          Meu perfil
+                        </Link>
+                      </SheetClose>
+                      <SheetClose asChild>
+                        <Link to="/wallets" className="rounded-md px-2 py-3 text-base hover:bg-background">
+                          Carteiras
+                        </Link>
+                      </SheetClose>
+                    </>
                   ) : null}
                 </nav>
-                {user ? null : (
+                {user ? (
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      onSignOut?.()
+                    }}
+                  >
+                    <LogOut aria-hidden="true" />
+                    Sair
+                  </Button>
+                ) : (
                   <Button
                     onClick={() => {
                       setMenuOpen(false)

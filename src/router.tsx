@@ -1,9 +1,11 @@
-import { createRootRoute, createRoute, createRouter, Link } from '@tanstack/react-router'
+import { createRootRoute, createRoute, createRouter, Link, redirect, type RouterHistory } from '@tanstack/react-router'
+import { sessionStore } from '@/api/session-store'
 import { RootLayout } from '@/components/layout/root-layout'
 import { Container } from '@/components/layout/container'
 import { Button } from '@/components/ui/button'
 import { Placeholder } from '@/routes/placeholder'
 import { Styleguide } from '@/routes/styleguide'
+import { parseAuthMode, sanitizeRedirect, type AuthMode } from '@/lib/safe-redirect'
 
 // Rotas por código (sem geração de arquivos). As telas reais entram nas fatias seguintes; por ora
 // cada rota renderiza um placeholder dentro do layout.
@@ -21,10 +23,29 @@ function NotFound() {
   )
 }
 
+/** Parâmetros globais do modal de autenticação (valem em qualquer rota). */
+export interface AuthSearch {
+  auth?: AuthMode
+  redirect?: string
+}
+
 const rootRoute = createRootRoute({
+  validateSearch: (search: Record<string, unknown>): AuthSearch => ({
+    auth: parseAuthMode(search.auth),
+    redirect: sanitizeRedirect(search.redirect),
+  }),
   component: RootLayout,
   notFoundComponent: NotFound,
 })
+
+/** Rotas privadas: sem sessão, redireciona ao login preservando o destino. */
+function requireSession({ location, cause }: { location: { href: string }; cause: string }) {
+  // Sessão expirada com a página já aberta ("stay"): o modal de login abre por cima, sem perder o contexto.
+  if (cause === 'stay' && sessionStore.getState().status === 'expired') return
+  if (!sessionStore.getToken()) {
+    throw redirect({ to: '/', search: { auth: 'login', redirect: sanitizeRedirect(location.href) } })
+  }
+}
 
 /** Parâmetros de busca da home; a fatia do catálogo estende (filtros, ordenação, página). */
 export interface HomeSearch {
@@ -58,18 +79,21 @@ const cartRoute = createRoute({
 const checkoutRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/checkout',
+  beforeLoad: requireSession,
   component: () => <Placeholder title="Pagamento" note="Pagamento e confirmação entram na fatia 6." />,
 })
 
 const profileRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/profile',
+  beforeLoad: requireSession,
   component: () => <Placeholder title="Perfil do colecionador" note="Edição de perfil entra na fatia 8." />,
 })
 
 const walletsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/wallets',
+  beforeLoad: requireSession,
   component: () => <Placeholder title="Carteiras" note="Carteiras principal e secundária entram na fatia 8." />,
 })
 
@@ -89,12 +113,17 @@ const routeTree = rootRoute.addChildren([
   styleguideRoute,
 ])
 
-export const router = createRouter({
-  routeTree,
-  defaultPreload: 'intent',
-  scrollRestoration: true,
-  defaultNotFoundComponent: NotFound,
-})
+export function createAppRouter(history?: RouterHistory) {
+  return createRouter({
+    routeTree,
+    history,
+    defaultPreload: 'intent',
+    scrollRestoration: true,
+    defaultNotFoundComponent: NotFound,
+  })
+}
+
+export const router = createAppRouter()
 
 declare module '@tanstack/react-router' {
   interface Register {
