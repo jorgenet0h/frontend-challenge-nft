@@ -8,6 +8,8 @@ import { useCurrentUser } from '@/api/session-store'
 import { Container } from '@/components/layout/container'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useCartChangeNotice } from '@/compra/carrinho/cart-notices'
+import { CartNoticesPanel } from '@/compra/carrinho/cart-notices-panel'
 import { useCartQuote } from '@/compra/carrinho/use-cart-quote'
 import { OrderLines, OrderTotals } from '@/compra/pedido/order-lines'
 import { useCart } from '@/hooks/use-cart'
@@ -86,6 +88,7 @@ export function CheckoutPage() {
   const quoteQuery = useCartQuote(items, couponCode, network)
   const quote = quoteQuery.data
   const quoteStale = quoteQuery.isPlaceholderData || quoteQuery.isFetching
+  const notices = useCartChangeNotice(quote, quoteQuery.isPlaceholderData)
 
   const form = useForm<CheckoutFormInput, unknown, CheckoutFormValues>({
     resolver: zodResolver(checkoutFormSchema),
@@ -209,6 +212,7 @@ export function CheckoutPage() {
         <span aria-current="page">Pagamento</span>
       </nav>
       <h1 className="text-center text-xl font-bold lg:sr-only">Pagamento com carteira</h1>
+      <CartNoticesPanel notices={notices} />
 
       {items.length === 0 && !(user && cart.isPending) ? (
         <EmptyCart />
@@ -291,7 +295,7 @@ export function CheckoutPage() {
       {review && reviewOpen && quote ? (
         <ReviewDialog
           data={review.data}
-          quote={quote}
+          quote={failure?.kind === 'timeout' ? review.reviewed : quote}
           reviewed={review.reviewed}
           failure={failure}
           pending={submitter.mutation.isPending}
@@ -300,8 +304,11 @@ export function CheckoutPage() {
             setReview(null)
           }}
           onSend={(changed) => {
+            // Resposta perdida (timeout): o retry reenvia a MESMA cotação revisada (mesma chave de idempotência).
+            // Eventos de tempo real causados pelo próprio pedido (estoque) não podem trocar o quoteId.
+            const sending = failure?.kind === 'timeout' ? review.reviewed : quote
             if (changed) setReview({ ...review, reviewed: quote })
-            submitter.submit(buildInput({ name: review.data.collector.name, email: review.data.collector.email }, quote))
+            submitter.submit(buildInput({ name: review.data.collector.name, email: review.data.collector.email }, sending))
           }}
         />
       ) : null}

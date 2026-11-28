@@ -19,8 +19,10 @@
 
 - Fatia 6 (Pagamento e confirmação): `/checkout` em `src/compra/checkout/` (formulário zod, carteiras, rede, conexão simulada, revisão, envio com Idempotency-Key por tentativa, revalidação com "Confirmar novo valor") e `/order/$id` em `src/compra/pedido/` (pendente/recusado/recibo, polling, recuperação). Reutilizáveis: `useOrder`, `applyOrderUpdated`, `checkoutStorage`, `useSubmitOrder`. Spec em `docs/specs/checkout.md`, fidelidade em `docs/fidelidade/pagamento.md`, decisões 61-67.
 
+- Fatia 7 (Tempo real na UI): `RealtimeProvider` (`src/realtime/`) conecta com token+userId, aplica `nft.updated` (listas, detalhe, cotação, avisos) e `order.updated` (pedido pendente em tempo real, polling como reserva), reconcilia via REST na reconexão e libera tudo em logout/troca/unmount; `EventGate.observe` alimentado pelo cache. Spec em `docs/specs/tempo-real.md`, ARCHITECTURE.md (reconciliação e transporte do mock), decisões 68-73.
+
 ## Em andamento
 - Nada.
 
 ## Próximo
-- Depois: Tempo real na UI, Perfil/Carteiras, A11y, E2E, Lighthouse, Docs.
+- Depois: Perfil/Carteiras, A11y, E2E, Lighthouse, Docs.

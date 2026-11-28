@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { X } from 'lucide-react'
 import { listNfts } from '@/api/endpoints'
 import { isApiError } from '@/api/errors'
 import { useCurrentUser } from '@/api/session-store'
@@ -12,7 +11,8 @@ import { Button } from '@/components/ui/button'
 import { useCart } from '@/hooks/use-cart'
 import { queryKeys } from '@/lib/query-keys'
 import { CartLine } from './cart-line'
-import { cartNotices, useCartChangeNotice } from './cart-notices'
+import { useCartChangeNotice } from './cart-notices'
+import { CartNoticesPanel } from './cart-notices-panel'
 import { CartRowSkeleton, CartSkeleton } from './cart-skeleton'
 import { CartSummary } from './cart-summary'
 import { LIST_CLASS, PAGE_GRID, SUMMARY_CLASS } from './layout-classes'
@@ -39,21 +39,6 @@ function ErrorState({ error, onRetry, onRemoveCoupon }: { error: unknown; onRetr
       <p className="max-w-md text-sm text-muted">{isApiError(error) ? error.message : 'Tente novamente em instantes.'}</p>
       {couponProblem && onRemoveCoupon ? <Button onClick={onRemoveCoupon}>Remover cupom</Button> : <Button onClick={onRetry}>Tentar novamente</Button>}
     </div>
-  )
-}
-
-function Notices({ notices }: { notices: { id: number; message: string }[] }) {
-  return (
-    <section role="status" aria-label="Avisos do carrinho" className={notices.length ? 'mt-4 space-y-2' : undefined}>
-      {notices.map((n) => (
-        <div key={n.id} className="flex items-start justify-between gap-3 rounded-md border border-accent/60 bg-surface px-4 py-3 text-sm">
-          <p>{n.message}</p>
-          <Button variant="ghost" size="icon-sm" aria-label="Dispensar aviso" onClick={() => cartNotices.dismiss(n.id)}>
-            <X aria-hidden="true" className="size-4" />
-          </Button>
-        </div>
-      ))}
-    </section>
   )
 }
 
@@ -170,7 +155,7 @@ export function CartPage() {
       <p role="status" aria-label="Atualizações do carrinho" className="sr-only">
         {announcement}
       </p>
-      <Notices notices={notices} />
+      <CartNoticesPanel notices={notices} />
       {body}
       <AlsoViewed />
     </Container>

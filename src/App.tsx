@@ -4,6 +4,7 @@ import { SessionProvider } from '@/auth/session-provider'
 import { ToastProvider } from '@/components/ui/toast'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { queryClient as defaultQueryClient } from '@/lib/query-client'
+import { RealtimeProvider } from '@/realtime/realtime-provider'
 import { router as defaultRouter } from '@/router'
 
 interface AppProps {
@@ -17,9 +18,11 @@ export default function App({ router = defaultRouter, queryClient = defaultQuery
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
         <ToastProvider>
-          <TooltipProvider delayDuration={200}>
-            <RouterProvider router={router} />
-          </TooltipProvider>
+          <RealtimeProvider>
+            <TooltipProvider delayDuration={200}>
+              <RouterProvider router={router} />
+            </TooltipProvider>
+          </RealtimeProvider>
         </ToastProvider>
       </SessionProvider>
     </QueryClientProvider>
