@@ -2,3 +2,4 @@
 # taxa atual: ainda sem tentativas
 task_id,titulo,gate_comando,tentativa_numero,resultado,causa_se_falhou,observacao,timestamp
 T001,"countActiveFilters em src/catalogo/search.ts","npx vitest run src/catalogo/contar-filtros.test.ts && npm run typecheck && npm run lint",1,falhou,gate_mal_escrito,"vitest 5/5 passou; typecheck global falhou em mesmo-endereco.test.ts (teste vermelho da T002 importa isSameWalletAddress inexistente); gate nunca poderia passar antes da T002",2026-11-28T17:11
+T001b,"countActiveFilters em src/catalogo/search.ts (reescrita da T001)","npx vitest run src/catalogo/contar-filtros.test.ts && npm run lint",1,passou,,"vitest 5/5 e lint sem erros (so warnings antigos), saida rodada pelo autor; critério extra: repete a lista de campos de hasActiveFilters (duplicação leve, hasActiveFilters poderia usar a nova função)",2026-11-28T17:16
