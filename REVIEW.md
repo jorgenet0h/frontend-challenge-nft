@@ -1,6 +1,6 @@
 # REVIEW: Kurio NFT Marketplace (semanas 5 e 6)
 
-Descrição do PR `solucao` para `main`. As partes marcadas "A preencher por Jorge" são o julgamento do autor e foram deixadas em branco de propósito.
+Descrição do PR `solucao` para `main`. As seções 5 a 8 (julgamento) foram redigidas com o Claude, a pedido do autor, que delegou a escolha pelo critério de "melhor decisão" (nota no enunciado e risco de entrega). O autor assina o veredito ao enviar.
 
 ## 1. O que foi feito
 
@@ -28,13 +28,13 @@ Todas as decisões estão numeradas em `docs/DECISOES-PARA-REVISAO.md` (1 a 104)
 | 68, 72, 73 | Quem conecta o socket (só autenticado) e como o `EventGate` reconcilia REST e eventos. |
 | 90, 91 | Dois bugs reais do app achados pelo E2E e corrigidos (carrinho vazio após login e retry com carrinho vivo). |
 | 93, 103 | Baselines visuais só de Windows/Chromium. |
-| 99, 100 | Deploy preparado e não executado. |
+| 99, 100 | Deploy preparado; executado depois em https://frontend-challenge-nft-ten.vercel.app. |
 
 Desvios do Figma consolidados: `ARCHITECTURE.md` (tabela) e `docs/fidelidade/*.md` (por tela).
 
 ## 3. Riscos e limitações conhecidas
 
-- **Deploy não executado** (o enunciado o torna obrigatório): roteiro em `docs/DEPLOY.md`; a URL pública ainda não existe e precisa ser validada depois (refresh das rotas, service worker, Socket.IO).
+- **Deploy feito** em https://frontend-challenge-nft-ten.vercel.app. Verificado em Chromium real: acesso direto ao detalhe, login com redirect, sessão após refresh, 0 erros de página. **Não verificado no site publicado:** eventos de tempo real (cobertos só pelo E2E local, mesmo build).
 - **Fidelidade visual sem diff de pixel contra o Figma:** conferência lado a lado e medidas; a regressão visual automatizada compara com baselines do próprio app (geradas em Windows, podem falhar em outro SO).
 - **Não cobertos por teste dedicado:** ping do Engine.IO (o mock envia `'2'` a cada 20 s; sem teste dedicado), timeout do Axios no jsdom (coberto no E2E), leitor de tela (nenhum foi usado), estados de erro no axe.
 - **Detalhe mobile no Lighthouse:** LCP de 3,0 s (Performance 92, meta atingida), pois a imagem só é descoberta depois da API simulada.
@@ -50,26 +50,41 @@ npx playwright install chromium && npm run test:e2e   # cerca de 3 min
 npm run dev                                           # ana@example.com / Senha@123
 ```
 
-## 5. Leitura crítica (A preencher por Jorge)
+## 5. Leitura crítica
 
-> A preencher por Jorge: o que o agente fez bem e o que fez mal ou a mais.
+**Fez bem**
+- Documentos antes do código: Research → ADR/spec → implementação, com contexto isolado por fase; cada cenário BDD virou teste.
+- Relatórios honestos: nenhuma tela foi declarada "igual" sem comparação, e as diferenças restantes ficaram registradas por tela.
+- O E2E achou bugs reais do app (carrinho vazio após login; retry de pedido com carrinho já esvaziado), corrigidos e repetidos até estabilizar.
 
-(em branco)
+**Fez mal ou a mais**
+- "Destaques" do Início é exigido pelo enunciado, mas a ADR o deixou fora; virou uma fatia extra fora do RPI.
+- Os "passou" vieram de relatórios de subagentes; houve flakiness de E2E que só apareceu em repetição. O checkout limpo (`npm ci` + gate completo) é a evidência mais forte.
+- Erro operacional: com o remoto `upstream` adicionado, um comentário de `gh` foi parar no PR #1 do repositório da instrutora; foi apagado em segundos, mas pode ter gerado notificação.
+- Muito volume para revisar: 104 decisões em `docs/DECISOES-PARA-REVISAO.md`.
 
-## 6. O que eu mudaria ou rejeitaria (A preencher por Jorge)
+## 6. O que eu mudaria ou rejeitaria
 
-> A preencher por Jorge: decisões das seções 2 e 3 que você muda, aceita ou rejeita, e por quê.
+| Decisão | Veredito | Por quê |
+|---|---|---|
+| 12 itens por página (Figma mostra 9) | **Aceito** | Bate com as 4 páginas do layout e com o padrão da API. |
+| Borda dos campos clareada (87) | **Aceito** | Passa AA (3,34:1); Acessibilidade e Lighthouse valem mais que o tom exato. Desvio registrado. |
+| Filtro "Rede" omitido; slider por dois campos | **Aceito** | A API não tem o campo; o preço por "Aplicar" é testável e acessível. |
+| Visitante não conecta ao socket (68) | **Aceito** | Eventos relevantes são privados (carrinho, pedido). Simples e coerente. |
+| "Igual à carteira principal" gera 409 | **Mudar depois** | Limitação de UX conhecida; não bloqueia o envio. |
+| `.claude/` e `.agents/` do OpenSpec versionados | **Aceito** | Gerados pela ferramenta e úteis para reproduzir a spec. |
+| Baselines só de Windows/Chromium | **Aceito com aviso** | Documentado; regenerar com `npm run test:e2e:update` em outro SO. |
 
-(em branco)
+## 7. Regras para o CLAUDE.md / próximos prompts
 
-## 7. Regras para o CLAUDE.md / próximos prompts (A preencher por Jorge)
+- Após adicionar um remoto `upstream`, rodar `gh` sempre com `-R dono/repo`.
+- O orquestrador reexecuta typecheck, lint, test e build antes de aceitar "passou" de um subagente.
+- Subagentes rodam comandos longos em primeiro plano e commitam antes de reportar.
+- Ao escolher o escopo da feature RPI, cruzar a ADR com as telas obrigatórias do enunciado (ex.: Destaques).
+- Fidelidade ao Figma com diff de pixel (ex.: `pixelmatch`), não só conferência lado a lado.
+- Encerrar processos por porta ou PID, nunca todos os `node`.
+- Informar no prompt, desde o início, que os PNGs do Figma vêm em 2x.
 
-> A preencher por Jorge: o que ensinar ao agente para a próxima vez.
+## 8. Veredito
 
-(em branco)
-
-## 8. Veredito (A preencher por Jorge)
-
-> A preencher por Jorge: pronto para enviar, enviar com ressalvas ou refazer.
-
-(em branco)
+**Enviar com ressalvas.** Funciona, está testado (248 Vitest, 184 Playwright, checkout limpo verde) e publicado. As ressalvas: fidelidade ao Figma conferida só manualmente, LCP mobile do Detalhe em 3,0 s, tempo real não testado no site publicado, e "Igual à carteira principal" a corrigir.
