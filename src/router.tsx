@@ -3,6 +3,8 @@ import { sessionStore } from '@/api/session-store'
 import { RootLayout } from '@/components/layout/root-layout'
 import { Container } from '@/components/layout/container'
 import { Button } from '@/components/ui/button'
+import { CatalogoPage } from '@/catalogo/catalogo-page'
+import { parseCatalogoSearch, parseSearchString, stringifySearchObject, type CatalogoSearch } from '@/catalogo/search'
 import { Placeholder } from '@/routes/placeholder'
 import { Styleguide } from '@/routes/styleguide'
 import { parseAuthMode, sanitizeRedirect, type AuthMode } from '@/lib/safe-redirect'
@@ -47,18 +49,11 @@ function requireSession({ location, cause }: { location: { href: string }; cause
   }
 }
 
-/** Parâmetros de busca da home; a fatia do catálogo estende (filtros, ordenação, página). */
-export interface HomeSearch {
-  q?: string
-}
-
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  validateSearch: (search: Record<string, unknown>): HomeSearch => ({
-    q: typeof search.q === 'string' && search.q.trim() ? search.q : undefined,
-  }),
-  component: () => <Placeholder title="Início" note="Catálogo, hero e blog entram na fatia 3." />,
+  validateSearch: (search: Record<string, unknown>): CatalogoSearch => parseCatalogoSearch(search),
+  component: CatalogoPage,
 })
 
 const nftRoute = createRoute({
@@ -117,6 +112,9 @@ export function createAppRouter(history?: RouterHistory) {
   return createRouter({
     routeTree,
     history,
+    // Query string em texto puro: "1.50" e "Kurio Apes" chegam à rota exatamente como digitados.
+    parseSearch: parseSearchString,
+    stringifySearch: stringifySearchObject,
     defaultPreload: 'intent',
     scrollRestoration: true,
     defaultNotFoundComponent: NotFound,

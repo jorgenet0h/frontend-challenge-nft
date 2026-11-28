@@ -11,9 +11,10 @@
 
 - Fase 0 do RPI do catálogo: `GLOSSARIO.md` (contextos Catálogo e Compra, mapa de `src/`, termos), OpenSpec 2.2.0 inicializado (`openspec/`) com a change `catalogo-busca-filtros-paginacao-url` (validada) e decisões 34-36 em `docs/DECISOES-PARA-REVISAO.md`.
 
+- Fatia 3 (Catálogo, RPI fase 3): listagem em `src/catalogo/` com busca, filtros, abas, ordenação e paginação na URL; descarte de resposta obsoleta (`signal`, chave normalizada, eco `query`); estados de carga/vazio/erro; `page` fora do intervalo com `replace`; filtros em Sheet no mobile; busca do cabeçalho integrada. Testes por cenário BDD e por linha da rastreabilidade; fidelidade em `docs/fidelidade/catalogo.md`; decisões 45-51.
+
 ## Em andamento
 - Nada.
 
 ## Próximo
-- Fatia 3: Catálogo (RPI): Fase 1 `RESEARCH.md`, Fase 2 ADR + spec enxuta (5 EARS, 3 BDD), Fase 3 implementação a partir da change.
 - Depois: Detalhe, Carrinho, Pagamento, Tempo real na UI, Perfil/Carteiras, A11y, E2E, Lighthouse, Docs.

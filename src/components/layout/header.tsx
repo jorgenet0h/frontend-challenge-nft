@@ -52,7 +52,14 @@ export function Header({ cartCount = 0, user = null, onSignIn, onSignOut }: Head
   const unavailable = useUnavailable()
   const [searchOpen, setSearchOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [query, setQuery] = useState('')
+  const urlQuery = useRouterState({ select: (s) => (s.location.pathname === '/' ? (s.location.search as { q?: string }).q : undefined) ?? '' })
+  const [query, setQuery] = useState(urlQuery)
+  // O campo reflete o `q` da URL (voltar, link compartilhado, limpar filtros).
+  const [syncedUrlQuery, setSyncedUrlQuery] = useState(urlQuery)
+  if (syncedUrlQuery !== urlQuery) {
+    setSyncedUrlQuery(urlQuery)
+    setQuery(urlQuery)
+  }
 
   const signIn = onSignIn ?? (() => unavailable('O login'))
 
@@ -60,7 +67,11 @@ export function Header({ cartCount = 0, user = null, onSignIn, onSignOut }: Head
     event.preventDefault()
     const q = query.trim()
     setSearchOpen(false)
-    void navigate({ to: '/', search: { q: q || undefined } })
+    // Na home preserva os filtros e volta à página 1; fora dela abre o catálogo só com a busca.
+    void navigate({
+      to: '/',
+      search: (prev: Record<string, unknown>) => ({ ...(pathname === '/' ? prev : {}), q: q || undefined, page: undefined }),
+    })
   }
 
   const cartLabel = cartCount > 0 ? `Carrinho, ${cartCount} ${cartCount === 1 ? 'item' : 'itens'}` : 'Carrinho vazio'
