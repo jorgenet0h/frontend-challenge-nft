@@ -77,7 +77,7 @@ Metas (Perf >= 90, A11y >= 95, BP >= 95, SEO >= 90) atingidas nas 4 combinaçõe
 | Exposição de dados entre usuários | Chaves privadas com `userId` e limpeza no logout/troca (`attachSessionSync`); `src/auth/session.test.tsx`; E2E `03-sessao` ("troca de usuário: carrinho, favoritos e perfil de Ana não vazam para Bruno"); `order.updated` filtrado por `userId` no mock e no cliente (`realtime-ui.test.tsx`, `socket.test.ts`). |
 | Eventos simulados diretamente na UI | Eventos nascem em `__mock.changeNft`/`settleOrder` (engine do mock), passam pelo socket simulado do MSW e chegam pelo `socket.io-client`; nenhum teste ou componente escreve no cache (`docs/specs/e2e.md`, decisão 94). |
 | Ausência de testes E2E executáveis | `npm run test:e2e`: 184 passed (92 desktop, 92 mobile) em checkout limpo. |
-| Deploy obrigatório (seção 12) | **Pendente**: preparado (`vercel.json`, `docs/DEPLOY.md`), não executado. |
+| Deploy obrigatório (seção 12) | Feito: https://frontend-challenge-nft-ten.vercel.app. Verificado em Chromium real: acesso direto a `/nft/nft-001`, login com redirect e sessão após refresh, `window.__mock` presente, 0 erros de página. Tempo real e service worker (Content-Type 200 text/javascript) conferidos só por HTTP/E2E local, não por teste no site publicado. |
 
 ## 4. Diferenças visuais restantes (consolidado de `docs/fidelidade/*.md`)
 
@@ -96,7 +96,7 @@ Não há comparação pixel a pixel automatizada contra o Figma. A conferência 
 
 ## 5. O que NÃO foi feito ou não pôde ser executado
 
-- **Deploy (obrigatório pelo enunciado):** não executado, por depender da conta e da autorização do autor; passos em `docs/DEPLOY.md`. Consequentemente, **refresh e acesso direto, service worker e tempo real no ambiente publicado não foram verificados** (apenas localmente com `vite preview` pelo E2E).
+- **Deploy:** executado em https://frontend-challenge-nft-ten.vercel.app (conta do autor). Verificado em Chromium real na URL pública: acesso direto ao detalhe, login com redirect, sessão após refresh, 0 erros de página. NÃO verificado no site publicado: eventos de tempo real (cobertos pelo E2E local contra o mesmo build) e a rota inexistente (o SPA responde 200 e o app mostra o 404).
 - **Repositório remoto e PR:** não criados (aguardam o OK).
 - **Ping do Engine.IO:** o mock envia `'2'` a cada 20 s; não há teste dedicado.
 - **Timeout do Axios no jsdom:** não testado em unitário; o timeout de 10 s é exercido no E2E (`order-timeout`).
@@ -114,7 +114,7 @@ Tabela consolidada em `ARCHITECTURE.md` ("Desvios do Figma consolidados") e deta
 
 ## 7. Pendências
 
-1. Autorizar e executar o deploy (`docs/DEPLOY.md`), validar refresh, service worker e tempo real na URL pública e registrá-la no `REVIEW.md` e no PR.
+1. Validar a demo publicada (https://frontend-challenge-nft-ten.vercel.app) e registrá-la no PR.
 2. Aprovar o plano de Git: criar o repositório privado `frontend-challenge-nft`, push de `main` e `solucao`, PR `solucao` para `main` com o `REVIEW.md` como descrição, `git remote add upstream https://github.com/oliviasmim/frontend-challenge`.
 3. Preencher as seções "A preencher por Jorge" do `REVIEW.md`.
 4. Confirmar as decisões das fases RPI (contextos, feature, ferramenta) que o enunciado pede para confirmar (34 a 36).

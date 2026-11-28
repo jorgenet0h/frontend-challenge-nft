@@ -1,6 +1,8 @@
 # Kurio: marketplace de NFTs
 
 SPA de marketplace de NFTs (desafio frontend, marca Kurio) com catálogo, detalhe, carrinho com cupom, checkout com pedido idempotente, perfil, carteiras e tempo real. Toda a API REST e o Socket.IO são simulados na camada de rede com MSW 2 (`@mswjs/socket.io-binding`), então o projeto roda sem backend.
+n**Demo publicada (Vercel, mocks ligados):** https://frontend-challenge-nft-ten.vercel.app  
+**Repositório:** https://github.com/jorgenet0h/frontend-challenge-nft
 
 Stack: React 19, TypeScript 7, Vite 8, TanStack Router e Query, Axios, Tailwind 4, Radix, zod, react-hook-form, socket.io-client, MSW. Testes: Vitest e Playwright. Auditoria: Lighthouse.
 
@@ -146,7 +148,7 @@ Contextos delimitados: **Catálogo** (`src/catalogo/`) e **Compra** (`src/compra
 | `docs/DECISOES-PARA-REVISAO.md` | Decisões numeradas para o autor revisar. |
 | `REVIEW.md` | Revisão crítica e descrição do PR (com partes para o autor preencher). |
 | `docs/RELATORIO-FINAL.md` | Evidências reais de testes, Lighthouse, pendências. |
-| `docs/DEPLOY.md` | Passos de deploy na Vercel (ainda não executado). |
+| `docs/DEPLOY.md` | Passos de deploy na Vercel (executado; URL no topo deste README). |
 | `docs/PROGRESSO.md` | Histórico por fatia. |
 | `lighthouse/README.md` | Como reproduzir a auditoria e antes/depois. |
 
@@ -156,4 +158,4 @@ As imagens de `e2e/__snapshots__/` foram geradas em Windows com o Chromium do Pl
 
 ## Deploy
 
-Preparado para a Vercel (`vercel.json` com rewrite SPA; build com mocks ligados). O deploy ainda não foi feito: ver `docs/DEPLOY.md`.
+Publicado na Vercel em https://frontend-challenge-nft-ten.vercel.app (`vercel.json` com rewrite SPA; build com mocks ligados). Ver `docs/DEPLOY.md`.
