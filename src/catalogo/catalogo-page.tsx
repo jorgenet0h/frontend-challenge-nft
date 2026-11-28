@@ -72,7 +72,7 @@ function ErrorState({ error, onRetry }: { error: unknown; onRetry: () => void })
   )
 }
 
-/** Tela Início: listagem do catálogo com estado na URL (ADR-0001). Hero, destaques e blog ficam fora desta fatia. */
+/** Listagem do catálogo com estado na URL (ADR-0001). Hero, promoções e blog vivem em `src/inicio/` (fatia à parte). */
 export function CatalogoPage() {
   const search: CatalogoSearch = useCatalogoSearch()
   const nav = useCatalogoNavigation()
@@ -127,7 +127,7 @@ export function CatalogoPage() {
 
   return (
     <Container className="py-8 lg:py-12">
-      <h1 className="sr-only">Catálogo de NFTs</h1>
+      <h2 className="sr-only">Catálogo de NFTs</h2>
       <div className="lg:grid lg:grid-cols-[310px_minmax(0,1fr)] lg:items-start lg:gap-12">
         {isDesktop ? (
           <aside aria-label="Filtros" className="rounded-lg bg-surface p-6">
@@ -135,7 +135,7 @@ export function CatalogoPage() {
           </aside>
         ) : null}
 
-        <section aria-label="Catálogo" className="min-w-0">
+        <section id="catalogo" aria-label="Catálogo" className="min-w-0 scroll-mt-4">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <Tabs value={search.tab ?? 'all'} onValueChange={(v) => nav.update({ tab: v === 'all' ? undefined : (v as CatalogoSearch['tab']) })}>
               <TabsList aria-label="Recortes do catálogo" className="gap-x-4 border-b-0 md:gap-x-6">

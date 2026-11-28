@@ -7,7 +7,7 @@ import { NftDetailPage } from '@/catalogo/detalhe/nft-detail-page'
 import { CartPage } from '@/compra/carrinho/cart-page'
 import { CheckoutPage } from '@/compra/checkout/checkout-page'
 import { OrderPage } from '@/compra/pedido/order-page'
-import { CatalogoPage } from '@/catalogo/catalogo-page'
+import { InicioPage } from '@/inicio/inicio-page'
 import { parseCatalogoSearch, parseSearchString, stringifySearchObject, type CatalogoSearch } from '@/catalogo/search'
 import { CarteirasPage } from '@/conta/carteiras/carteiras-page'
 import { PerfilPage } from '@/conta/perfil/perfil-page'
@@ -58,7 +58,7 @@ const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
   validateSearch: (search: Record<string, unknown>): CatalogoSearch => parseCatalogoSearch(search),
-  component: CatalogoPage,
+  component: InicioPage,
 })
 
 const nftRoute = createRoute({

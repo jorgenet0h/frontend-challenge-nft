@@ -45,8 +45,9 @@ function renderApp(path = '/', history = createMemoryHistory({ initialEntries: [
 
 /** Ids dos NFTs exibidos (links de card para /nft/:id). */
 function shownIds(): string[] {
-  return screen
-    .queryAllByRole('link')
+  // Só a grade do catálogo (o hero da Início também tem um link para o NFT em destaque).
+  const grid = screen.queryByRole('list', { name: 'NFTs do catálogo' })
+  return (grid ? within(grid).queryAllByRole('link') : [])
     .map((a) => a.getAttribute('href') ?? '')
     .filter((href) => href.startsWith('/nft/'))
     .map((href) => href.slice('/nft/'.length))
@@ -180,15 +181,15 @@ describe('Cenário 3: falha na listagem e nova tentativa', () => {
     mockViewport(1440)
     const user = userEvent.setup()
     const gate = deferred()
+    let failed = false
     server.use(
-      http.get(
-        '*/api/nfts',
-        async () => {
-          await gate.promise // mantém a espera visível de forma determinística
-          return serverError('Serviço temporariamente indisponível')
-        },
-        { once: true },
-      ),
+      http.get('*/api/nfts', async ({ request }) => {
+        // O hero da Início também consulta /nfts (3 itens "Em alta"); a falha é só da listagem (12 itens).
+        if (failed || new URL(request.url).searchParams.get('pageSize') !== '12') return undefined
+        failed = true
+        await gate.promise // mantém a espera visível de forma determinística
+        return serverError('Serviço temporariamente indisponível')
+      }),
     )
     renderApp('/')
 

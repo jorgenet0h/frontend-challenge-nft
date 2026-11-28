@@ -31,6 +31,9 @@ function renderApp(path: string, { strict = false }: { strict?: boolean } = {}) 
   return { queryClient, view }
 }
 
+/** Card do Emerald Ape na grade do catálogo (o hero tem outro link para o mesmo NFT). */
+const catalogCard = async () => within(await screen.findByRole('list', { name: 'NFTs do catálogo' })).findByRole('link', { name: /Emerald Ape #042/ })
+
 const connected = () => waitFor(() => expect(connectionCount()).toBeGreaterThan(0), { timeout: 5000 })
 const gone = () => waitFor(() => expect(connectionCount()).toBe(0), { timeout: 5000 })
 
@@ -108,11 +111,11 @@ describe('nft.updated', () => {
     await loginAs(ANA)
     renderApp('/')
     await connected()
-    const card = await screen.findByRole('link', { name: /Emerald Ape #042/ })
+    const card = await catalogCard()
     expect(within(card).getByText('1.19 ETH')).toBeInTheDocument()
 
     act(() => void mutateNft('nft-001', { priceEth: '1.30' }))
-    await waitFor(() => expect(within(screen.getByRole('link', { name: /Emerald Ape #042/ })).getByText('1.30 ETH')).toBeInTheDocument())
+    await waitFor(() => expect(within(within(screen.getByRole('list', { name: 'NFTs do catálogo' })).getByRole('link', { name: /Emerald Ape #042/ })).getByText('1.30 ETH')).toBeInTheDocument())
   })
 
   it('atualiza o detalhe e avisa por toast acessível', async () => {
@@ -145,10 +148,10 @@ describe('nft.updated', () => {
     await loginAs(ANA)
     renderApp('/')
     await connected()
-    await screen.findByRole('link', { name: /Emerald Ape #042/ })
+    await catalogCard()
 
     act(() => void mutateNft('nft-001', { priceEth: '1.60' }))
-    await waitFor(() => expect(within(screen.getByRole('link', { name: /Emerald Ape #042/ })).getByText('1.60 ETH')).toBeInTheDocument())
+    await waitFor(() => expect(within(within(screen.getByRole('list', { name: 'NFTs do catálogo' })).getByRole('link', { name: /Emerald Ape #042/ })).getByText('1.60 ETH')).toBeInTheDocument())
     await new Promise((r) => setTimeout(r, 200))
 
     const requests = watchRequests()
@@ -161,7 +164,7 @@ describe('nft.updated', () => {
       data: { nftId: 'nft-001', priceEth: '9.99', oldPriceEth: null, editions: [] },
     }
     act(() => void emitRaw('nft.updated', event))
-    await waitFor(() => expect(requests.count('/nfts')).toBe(1)) // versão mais nova: aplicada e reconciliada
+    await waitFor(() => expect(requests.count('/nfts')).toBe(2)) // versão mais nova: aplicada e reconciliada (grade + destaques do hero)
     const afterNew = requests.count('/nfts')
 
     act(() => {
