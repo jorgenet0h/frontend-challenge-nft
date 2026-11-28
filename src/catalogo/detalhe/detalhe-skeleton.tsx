@@ -5,7 +5,7 @@ import { GALLERY_CLASS, LAYOUT_CLASS } from './layout-classes'
 /** Esqueleto com as mesmas caixas do detalhe (miniaturas, imagem, título, edições, botões) para não deslocar o layout. */
 export function DetalheSkeleton() {
   return (
-    <Container className="pt-6 pb-16" data-testid="detalhe-skeleton">
+    <Container className="min-h-dvh pt-6 pb-16" data-testid="detalhe-skeleton">
       <p role="status" className="sr-only">
         Carregando NFT…
       </p>

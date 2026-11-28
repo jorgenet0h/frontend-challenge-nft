@@ -69,7 +69,7 @@ function Gallery({ nft }: { nft: Nft }) {
         ))}
       </ul>
       <div className="relative flex aspect-square items-center justify-center rounded-sm bg-surface p-3 sm:p-5 lg:order-2 lg:size-111">
-        <img src={nft.image} alt={`${nft.name} #${String(nft.number).padStart(3, '0')}`} className="aspect-square w-full rounded-3xl object-cover" />
+        <img fetchPriority="high" src={nft.image} alt={`${nft.name} #${String(nft.number).padStart(3, '0')}`} className="aspect-square w-full rounded-3xl object-cover" />
         <UnavailableButton
           feature="O zoom da imagem"
           variant="ghost"
