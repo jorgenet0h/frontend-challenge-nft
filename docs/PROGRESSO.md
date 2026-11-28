@@ -29,8 +29,12 @@
 
 - Fatia 11 (Lighthouse): `lighthouse/run.mjs` + config, relatórios em `lighthouse/reports/` (3 medições, medianas; todas as metas atingidas), otimizações guiadas (robots.txt, fetchpriority, esqueleto sem CLS), README e ARCHITECTURE. Spec em `docs/specs/lighthouse.md`, decisões 95-98.
 
+- Fatia 12 (Documentação, deploy preparado, REVIEW e relatório): `README.md`, `ARCHITECTURE.md` completo, `vercel.json` e `docs/DEPLOY.md` (deploy NÃO executado), verificação em checkout limpo (typecheck, lint, test, build, E2E 184 passed; 1 teste E2E flaky corrigido), `REVIEW.md` (com seções para Jorge preencher) e `docs/RELATORIO-FINAL.md`. Decisões 99-104.
+
 ## Em andamento
 - Nada.
 
-## Próximo
-- Depois: Docs.
+## Próximo (depende do usuário)
+- Revisar `REVIEW.md` e `docs/DECISOES-PARA-REVISAO.md` e preencher as seções "A preencher por Jorge".
+- Autorizar o deploy na Vercel (`docs/DEPLOY.md`) e validar a URL pública.
+- Aprovar o plano de Git: `gh repo create frontend-challenge-nft --private --source=. --remote=origin`, push de `main` e `solucao`, PR `solucao` -> `main` com `REVIEW.md` como descrição, `git remote add upstream https://github.com/oliviasmim/frontend-challenge`.
