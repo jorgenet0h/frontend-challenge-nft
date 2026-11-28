@@ -18,3 +18,11 @@ Formato: **decisão** — alternativas — motivo.
 14. **Códigos de erro**: 401 `SESSION_INVALID` (sem token ou token desconhecido) e `SESSION_EXPIRED` (token expirado); 403 `FORBIDDEN` para pedido de outro usuário; 422 `VALIDATION_ERROR`/`COUPON_*`/`WALLET_REQUIRED`/`QUANTITY_LIMIT`; 409 para conflitos (`EMAIL_TAKEN`, `AVAILABILITY_CONFLICT`, `QUOTE_CHANGED`, `IDEMPOTENCY_CONFLICT`...).
 15. **Socket do mock**: eventos `nft.updated` vão a todas as conexões; `order.updated` só à conexão cujo `auth.token` (lido do pacote bruto `40{...}`) pertence ao dono. `connectRealtime` retorna um handle síncrono `{ gate, ready, disconnect }` (o import dinâmico é assíncrono) — alternativa: retornar Promise — motivo: `disconnect()` seguro em cleanup de efeitos React.
 16. **`window.__mock`** inclui, além dos métodos pedidos, `getScenario`, `scenarios`, `setAutoSettle` e `settleOrder`. `reset()` não altera a escala de latência.
+17. **Tipografia: Roboto Mono** (`@fontsource-variable/roboto-mono`) — alternativas: Space Grotesk/Inter (proporcionais), JetBrains Mono — motivo: o Figma é monoespaçado e a largura por caractere (0,6 em) coincide. Suposição registrada em ARCHITECTURE.md.
+18. **Cores do Figma** (amostras de pixel): fundo `#140d0a`, superfície `#241612`, faixa do footer `#38220f`, primário `#d28a4c`, texto `#f5f1eb`, texto suave `#cfb28c`, destaque `#e89b55`, linha `#8b5b33`, borda `#3f2319`. `danger`/`success` escolhidos por contraste.
+19. **Recortes de NFT duplicados**: o Figma repete 4 artes; os 8 primeiros NFTs apontam para arquivos distintos com o mesmo conteúdo (nomes exigidos pelos fixtures) — alternativa: alias no fixture — motivo: não mexer nos fixtures.
+20. **Rotas provisórias com placeholder**; `/` já valida `?q=` (busca do header) e a fatia do catálogo estende o schema. `/styleguide` fica no app como página de referência visual.
+21. **Header sem contador real** (`cartCount=0` até a fatia 5) e "Entrar" mostra aviso até o modal da fatia 2.
+22. **Toast próprio sobre Radix Toast** (região aria-live), em vez de biblioteca externa.
+23. **Mobile**: menu em Sheet em vez da navegação inferior do Figma (ver ARCHITECTURE.md).
+24. **Links "Coleções" do footer** apontam para `/` até o catálogo ter filtros na URL.
