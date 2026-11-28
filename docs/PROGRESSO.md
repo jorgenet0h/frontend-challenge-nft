@@ -13,8 +13,10 @@
 
 - Fatia 3 (Catálogo, RPI fase 3): listagem em `src/catalogo/` com busca, filtros, abas, ordenação e paginação na URL; descarte de resposta obsoleta (`signal`, chave normalizada, eco `query`); estados de carga/vazio/erro; `page` fora do intervalo com `replace`; filtros em Sheet no mobile; busca do cabeçalho integrada. Testes por cenário BDD e por linha da rastreabilidade; fidelidade em `docs/fidelidade/catalogo.md`; decisões 45-51.
 
+- Fatia 4 (Detalhe do NFT e favoritos): rota `/nft/$id` em `src/catalogo/detalhe/` (skeleton, galeria, edições, quantidade com limite, comprar/adicionar, 404, erro com retry, itens fora de escopo indisponíveis) e favoritos otimistas com rollback em `src/catalogo/favoritos/` (também nos cards). Spec em `docs/specs/detalhe-nft.md`, fidelidade em `docs/fidelidade/detalhe.md`, decisões 52-55.
+
 ## Em andamento
 - Nada.
 
 ## Próximo
-- Depois: Detalhe, Carrinho, Pagamento, Tempo real na UI, Perfil/Carteiras, A11y, E2E, Lighthouse, Docs.
+- Depois: Carrinho, Pagamento, Tempo real na UI, Perfil/Carteiras, A11y, E2E, Lighthouse, Docs.

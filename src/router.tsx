@@ -3,6 +3,7 @@ import { sessionStore } from '@/api/session-store'
 import { RootLayout } from '@/components/layout/root-layout'
 import { Container } from '@/components/layout/container'
 import { Button } from '@/components/ui/button'
+import { NftDetailPage } from '@/catalogo/detalhe/nft-detail-page'
 import { CatalogoPage } from '@/catalogo/catalogo-page'
 import { parseCatalogoSearch, parseSearchString, stringifySearchObject, type CatalogoSearch } from '@/catalogo/search'
 import { Placeholder } from '@/routes/placeholder'
@@ -61,7 +62,7 @@ const nftRoute = createRoute({
   path: '/nft/$id',
   component: function NftPage() {
     const { id } = nftRoute.useParams()
-    return <Placeholder title={`Detalhe do NFT ${id}`} note="Galeria, edições e favoritos entram na fatia 4." />
+    return <NftDetailPage id={id} />
   },
 })
 

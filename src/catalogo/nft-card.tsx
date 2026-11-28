@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
+import { FavoriteButton } from './favoritos/favorite-button'
 import type { Nft } from '@/domain/schemas'
 
 function isSoldOut(nft: Nft): boolean {
@@ -11,7 +12,7 @@ function isSoldOut(nft: Nft): boolean {
 export function NftCard({ nft }: { nft: Nft }) {
   const soldOut = isSoldOut(nft)
   return (
-    <li>
+    <li className="relative">
       <Link to="/nft/$id" params={{ id: nft.id }} className="group block rounded-lg">
         <div className="relative flex aspect-[258/300] items-center justify-center rounded-sm bg-surface px-1 transition-colors group-hover:bg-surface-strong">
           <img src={nft.image} alt={nft.name} loading="lazy" className="aspect-square w-full rounded-lg object-cover" />
@@ -34,6 +35,7 @@ export function NftCard({ nft }: { nft: Nft }) {
           ) : null}
         </p>
       </Link>
+      <FavoriteButton nftId={nft.id} nftName={nft.name} className="absolute top-2 right-2 bg-background/70" />
     </li>
   )
 }
