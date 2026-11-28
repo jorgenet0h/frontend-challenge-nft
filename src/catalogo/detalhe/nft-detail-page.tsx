@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDocumentTitle } from '@/hooks/use-document-title'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Minus, Plus, Search, ShoppingCart, Star } from 'lucide-react'
 import { isApiError } from '@/api/errors'
@@ -242,7 +243,7 @@ function Info({ nft }: { nft: Nft }) {
             </span>
           ) : null}
         </p>
-        <UnavailableButton feature="As avaliações" variant="link" className="h-auto gap-2 p-0 text-foreground no-underline">
+        <UnavailableButton feature="As avaliações" variant="link" className="h-auto max-w-full gap-2 whitespace-normal p-0 text-left text-foreground no-underline">
           <span className="flex" aria-hidden="true">
             {[0, 1, 2, 3, 4].map((i) => (
               <Star key={i} className="size-4 fill-accent text-accent" />
@@ -288,7 +289,7 @@ function Details({ nft }: { nft: Nft }) {
         <h2 id="detalhes-titulo" className="-mb-px border-b-2 border-primary pb-1 text-lg font-bold text-accent">
           Detalhes do NFT
         </h2>
-        <UnavailableButton feature="As avaliações" variant="ghost" className="h-auto px-0 pb-1 text-lg font-normal hover:bg-transparent hover:text-accent">
+        <UnavailableButton feature="As avaliações" variant="ghost" className="h-auto max-w-full whitespace-normal px-0 text-left pb-1 text-lg font-normal hover:bg-transparent hover:text-accent">
           Avaliações de colecionadores
         </UnavailableButton>
       </div>
@@ -332,6 +333,10 @@ function MoreFromCollection({ nft }: { nft: Nft }) {
 /** Tela Detalhes do NFT (`/nft/$id`). */
 export function NftDetailPage({ id }: { id: string }) {
   const query = useNftDetail(id)
+  const notFoundError = query.isError && isApiError(query.error) && query.error.status === 404
+  useDocumentTitle(
+    query.data ? `${query.data.name} #${String(query.data.number).padStart(3, '0')}` : notFoundError ? 'NFT não encontrado' : 'Detalhes do NFT',
+  )
   if (query.isPending) return <DetalheSkeleton />
   if (query.isError) {
     const notFound = isApiError(query.error) && query.error.status === 404

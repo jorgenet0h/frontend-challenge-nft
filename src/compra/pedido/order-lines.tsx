@@ -29,8 +29,11 @@ export function OrderLines({ items, tone = 'surface', label }: { items: LineData
               {item.issue ? <span className="ml-2 font-bold text-danger">Indisponível</span> : null}
             </p>
           </div>
-          <span className="shrink-0 text-sm text-muted">(x {item.quantity})</span>
-          <span className="min-w-[80px] shrink-0 text-right text-base font-bold whitespace-nowrap text-accent">{item.lineTotalEth} ETH</span>
+          {/* em telas estreitas (ex.: zoom de 400%) quantidade e total empilham, para o valor não ser cortado */}
+          <div className="flex shrink-0 flex-col items-end sm:flex-row sm:items-center sm:gap-2.5">
+            <span className="text-xs text-muted sm:text-sm">(x {item.quantity})</span>
+            <span className="text-right text-base font-bold whitespace-nowrap text-accent sm:min-w-[80px]">{item.lineTotalEth} ETH</span>
+          </div>
         </li>
       ))}
     </ul>
@@ -54,15 +57,13 @@ export function OrderTotals({ totals, extra, testId }: { totals: TotalsData; ext
         <dd>{totals.subtotalEth} ETH</dd>
       </div>
       <div className={row}>
-        <dt className="whitespace-nowrap">{totals.couponCode ? `Desconto (${totals.couponCode})` : 'Desconto do lançamento'}</dt>
+        <dt>{totals.couponCode ? `Desconto (${totals.couponCode})` : 'Desconto do lançamento'}</dt>
         <dd className="whitespace-nowrap">(-) {totals.discountEth} ETH</dd>
       </div>
-      <div>
-        <div className={row}>
-          <dt>Taxa de rede</dt>
-          <dd>{totals.networkFeeEth} ETH</dd>
-        </div>
-        {extra}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <dt>Taxa de rede</dt>
+        <dd>{totals.networkFeeEth} ETH</dd>
+        {extra ? <dd className="basis-full text-right text-xs text-accent">{extra}</dd> : null}
       </div>
       <div className={cn(row, 'border-t border-line/60 pt-3 font-bold')}>
         <dt>Total</dt>

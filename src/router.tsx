@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react'
 import { createRootRoute, createRoute, createRouter, Link, redirect, type RouterHistory } from '@tanstack/react-router'
 import { sessionStore } from '@/api/session-store'
 import { RootLayout } from '@/components/layout/root-layout'
@@ -12,12 +13,14 @@ import { parseCatalogoSearch, parseSearchString, stringifySearchObject, type Cat
 import { CarteirasPage } from '@/conta/carteiras/carteiras-page'
 import { PerfilPage } from '@/conta/perfil/perfil-page'
 import { Styleguide } from '@/routes/styleguide'
+import { HOME_TITLE, useDocumentTitle } from '@/hooks/use-document-title'
 import { parseAuthMode, sanitizeRedirect, type AuthMode } from '@/lib/safe-redirect'
 
 // Rotas por código (sem geração de arquivos). As telas reais entram nas fatias seguintes; por ora
 // cada rota renderiza um placeholder dentro do layout.
 
 function NotFound() {
+  useDocumentTitle('Página não encontrada')
   return (
     <Container className="py-24 text-center">
       <p className="text-sm text-accent">Erro 404</p>
@@ -54,11 +57,19 @@ function requireSession({ location, cause }: { location: { href: string }; cause
   }
 }
 
+/** Envolve a tela de uma rota estática com o `document.title` dela. */
+function titled(title: string, Page: ComponentType) {
+  return function TitledRoute() {
+    useDocumentTitle(title)
+    return <Page />
+  }
+}
+
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
   validateSearch: (search: Record<string, unknown>): CatalogoSearch => parseCatalogoSearch(search),
-  component: InicioPage,
+  component: titled(HOME_TITLE, InicioPage),
 })
 
 const nftRoute = createRoute({
@@ -73,14 +84,14 @@ const nftRoute = createRoute({
 const cartRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/cart',
-  component: CartPage,
+  component: titled('Carrinho', CartPage),
 })
 
 const checkoutRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/checkout',
   beforeLoad: requireSession,
-  component: CheckoutPage,
+  component: titled('Pagamento', CheckoutPage),
 })
 
 const orderRoute = createRoute({
@@ -89,6 +100,7 @@ const orderRoute = createRoute({
   beforeLoad: requireSession,
   component: function OrderRoute() {
     const { id } = orderRoute.useParams()
+    useDocumentTitle('Pedido')
     return <OrderPage id={id} />
   },
 })
@@ -97,20 +109,20 @@ const profileRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/profile',
   beforeLoad: requireSession,
-  component: PerfilPage,
+  component: titled('Perfil do colecionador', PerfilPage),
 })
 
 const walletsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/wallets',
   beforeLoad: requireSession,
-  component: CarteirasPage,
+  component: titled('Carteiras', CarteirasPage),
 })
 
 const styleguideRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/styleguide',
-  component: Styleguide,
+  component: titled('Guia de estilo', Styleguide),
 })
 
 const routeTree = rootRoute.addChildren([

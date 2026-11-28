@@ -70,7 +70,7 @@ function CouponForm({
           autoComplete="off"
           aria-invalid={message ? true : undefined}
           aria-describedby={message ? errorId : undefined}
-          className="h-full rounded-none border-0 bg-surface px-4 text-sm placeholder:text-muted/60 lg:text-xs"
+          className="h-full rounded-none border-0 bg-surface px-4 text-sm placeholder:text-muted/80 lg:text-xs"
         />
         <Button type="submit" disabled={disabled || pending} className="h-full rounded-none px-6 font-bold lg:w-[102px] lg:px-0">
           Aplicar
@@ -122,15 +122,13 @@ export function CartSummary(p: SummaryProps) {
           <dd className="lg:text-lg">{p.quote.subtotalEth} ETH</dd>
         </div>
         <div className={row}>
-          <dt className="whitespace-nowrap">{p.quote.couponCode ? `Desconto (${p.quote.couponCode})` : 'Desconto do lançamento'}</dt>
+          <dt>{p.quote.couponCode ? `Desconto (${p.quote.couponCode})` : 'Desconto do lançamento'}</dt>
           <dd className="whitespace-nowrap">(-) {p.quote.discountEth} ETH</dd>
         </div>
-        <div>
-          <div className={row}>
-            <dt>Taxa de rede</dt>
-            <dd className="lg:text-lg">{p.quote.networkFeeEth} ETH</dd>
-          </div>
-          <p className="text-right text-xs text-accent">Taxa estimada</p>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <dt>Taxa de rede</dt>
+          <dd className="lg:text-lg">{p.quote.networkFeeEth} ETH</dd>
+          <dd className="basis-full text-right text-xs text-accent">Taxa estimada</dd>
         </div>
         <div className={cn(row, "pt-2 font-bold lg:pt-3")}>
           <dt>Total</dt>

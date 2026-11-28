@@ -90,7 +90,7 @@ export function Footer() {
                   id="newsletter-email"
                   type="email"
                   placeholder="digite seu e-mail..."
-                  className="h-10 rounded-r-none border-surface-strong bg-surface-strong"
+                  className="h-10 rounded-r-none border-line bg-surface-strong"
                 />
                 <Button type="submit" className="h-10 rounded-l-none px-2.5 text-lg font-bold">
                   Enviar

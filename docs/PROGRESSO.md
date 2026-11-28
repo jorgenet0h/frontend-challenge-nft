@@ -23,8 +23,10 @@
 
 - Fatia 8 (Perfil e Carteiras): `/profile` e `/wallets` em `src/conta/` (dados, avatar com validação, senha, carteiras principal/secundária, menu lateral com itens fora de escopo avisando "Indisponível nesta demonstração"). Spec em `docs/specs/perfil-carteiras.md`, fidelidade em `docs/fidelidade/perfil-carteiras.md`, decisões 74-80, ARCHITECTURE.md (seção Conta).
 
+- Fatia 9 (Início completa + Responsividade e acessibilidade): `src/inicio/` (hero com "Destaques" da API, promoções e blog estáticos com avisos "Indisponível nesta demonstração"), spec `docs/specs/home-completa.md`, fidelidade `docs/fidelidade/home.md`; a11y transversal (axe 24 -> 0, contraste de tokens, títulos por rota, foco em troca de rota e modais, zoom 400% sem overflow) em `docs/fidelidade/a11y.md`, scripts `a11y-audit`, `a11y-keyboard`, `contrast`, testes `src/a11y.test.tsx`. Decisões 81-89.
+
 ## Em andamento
 - Nada.
 
 ## Próximo
-- Depois: A11y, E2E, Lighthouse, Docs.
+- Depois: E2E, Lighthouse, Docs.

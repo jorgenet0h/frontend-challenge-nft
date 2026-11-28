@@ -94,3 +94,9 @@ Formato: **decisão** — alternativas — motivo.
 83. **Conteúdo editorial estático** (promoções e blog) em `src/inicio/conteudo-editorial.ts`: textos do Figma (datas sem ano, "Leitura de N min") e artes reaproveitadas de `public/nfts/`. Não são respostas de API; botões usam `useUnavailable`. O texto da 2ª promoção foi completado (o Figma o trunca).
 84. **LCP**: o hero depende da resposta da API para saber a imagem; mitigado com skeleton de dimensão fixa e `fetchpriority="high"`. Alternativa descartada: pré-carregar uma imagem fixa (seria dado fora da API).
 
+85. **A11y (fatia 9 B)**: auditoria com `axe-core` injetado via Playwright (`scripts/a11y-audit.mjs`) em vez de `@axe-core/playwright` (uma dependência a menos). Relatório em `docs/fidelidade/a11y.md`: 24 ocorrências antes, 0 depois.
+86. **Troca de rota**: o foco vai para `<main>` e o título é anunciado em `role="status"` só quando o `pathname` muda (alternativa: usar o anunciador do roteador ou não mover o foco). `document.title` por rota via hook `useDocumentTitle` chamado em cada tela ou wrapper (alternativa: `HeadContent` do TanStack Router); a Início mantém o título padrão do site.
+87. **Tokens de contraste**: `--color-border` passou de `#3f2319` para `#8b5b33` (borda dos campos de login/cadastro; 1,3:1 não atende 1.4.11) e os placeholders de `muted/70` para `muted/80`. Desvio visual pequeno em relação ao Figma, registrado em `a11y.md`. Alternativa: manter o Figma e aceitar a não conformidade.
+88. **Devolução do foco do modal de auth**: o modal abre pela URL e não tem `Trigger`; `AuthDialog` guarda o elemento ativo e o devolve no `onCloseAutoFocus` (ou foca `#conteudo` se o elemento sumiu). Alternativa: transformar o botão "Entrar" em `DialogTrigger` (não cobriria a abertura por redirect).
+89. **Zoom 400%**: as linhas do pedido empilham quantidade e total abaixo de `sm` e "Desconto" deixou de ser `nowrap`. Truncamentos intencionais (`line-clamp`, reticências em nomes) permanecem.
+

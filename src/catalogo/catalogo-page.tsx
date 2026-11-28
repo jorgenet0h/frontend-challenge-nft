@@ -140,7 +140,7 @@ export function CatalogoPage() {
             <Tabs value={search.tab ?? 'all'} onValueChange={(v) => nav.update({ tab: v === 'all' ? undefined : (v as CatalogoSearch['tab']) })}>
               <TabsList aria-label="Recortes do catálogo" className="gap-x-4 border-b-0 md:gap-x-6">
                 {TABS.map((t) => (
-                  <TabsTrigger key={t.value} value={t.value} className="text-sm md:text-[15px]">
+                  <TabsTrigger key={t.value} value={t.value} aria-controls={undefined} className="text-sm md:text-[15px]">
                     {t.label}
                   </TabsTrigger>
                 ))}

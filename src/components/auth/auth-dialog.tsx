@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useRouterState } from '@tanstack/react-router'
 import { useSession } from '@/api/session-store'
 import { useAuthModal } from '@/auth/use-auth-modal'
@@ -42,6 +42,8 @@ export function AuthDialog() {
   const session = useSession()
   const isMobile = useIsMobile()
   const [notice, setNotice] = useState<string | null>(null)
+  // O modal abre pela URL (sem Radix Trigger): guardamos quem tinha o foco para devolvê-lo ao fechar.
+  const opener = useRef<HTMLElement | null>(null)
 
   return (
     <Dialog open={mode !== undefined} onOpenChange={(open) => !open && close()}>
@@ -49,9 +51,19 @@ export function AuthDialog() {
         <DialogContent
           key={mode}
           closeLabel="Fechar"
+          onCloseAutoFocus={(event) => {
+            // devolve o foco a quem abriu o modal; se ele não existe mais (ex.: "Entrar" virou menu), vai ao conteúdo
+            event.preventDefault()
+            const target = opener.current && document.contains(opener.current) ? opener.current : document.getElementById('conteudo')
+            opener.current = null
+            target?.focus({ preventScroll: true })
+          }}
           onOpenAutoFocus={(event) => {
             // foco no primeiro campo (não na aba "Entrar")
             setNotice(null)
+            const active = document.activeElement
+            // ao trocar login <-> cadastro o foco estaria dentro do próprio diálogo: mantém o opener original
+            if (active instanceof HTMLElement && active !== document.body && !active.closest('[role=dialog]')) opener.current = active
             const first = event.currentTarget instanceof HTMLElement ? event.currentTarget.querySelector('input') : null
             if (first) {
               event.preventDefault()

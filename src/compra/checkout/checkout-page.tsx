@@ -185,14 +185,14 @@ export function CheckoutPage() {
         <OrderLines items={quote.items} label="Itens do pedido" />
         <p className="my-5 text-center text-sm">
           Tem um código promocional?{' '}
-          <Link to="/cart" className="text-accent underline-offset-4 hover:underline">
+          <Link to="/cart" className="text-accent underline underline-offset-4 hover:no-underline">
             Aplique aqui
           </Link>
         </p>
         <OrderTotals
           totals={quote}
           testId="checkout-total"
-          extra={<p className="text-right text-xs text-accent">Taxa estimada</p>}
+          extra="Taxa estimada"
         />
       </section>
     )

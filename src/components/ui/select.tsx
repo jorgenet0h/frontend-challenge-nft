@@ -12,7 +12,7 @@ export function SelectTrigger({ className, children, ...props }: ComponentProps<
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        'flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-line bg-background px-3 text-sm text-foreground data-[placeholder]:text-muted/70',
+        'flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-line bg-background px-3 text-sm text-foreground data-[placeholder]:text-muted/80',
         'focus-visible:border-accent aria-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}

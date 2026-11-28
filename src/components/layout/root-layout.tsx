@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { Outlet } from '@tanstack/react-router'
+import { useEffect, useRef, useState, type RefObject } from 'react'
+import { Outlet, useRouterState } from '@tanstack/react-router'
 import { sessionStore, useCurrentUser } from '@/api/session-store'
 import { signOut } from '@/auth/auth-actions'
 import { useAuthModal } from '@/auth/use-auth-modal'
@@ -20,12 +20,35 @@ function useExpiredSessionPrompt() {
   )
 }
 
+/**
+ * Troca de rota em SPA: move o foco para o `<main>` (o link usado deixa de existir ou perde o contexto)
+ * e anuncia o título da nova página numa região `role="status"`. Mudar só a query (filtros, modais) não conta.
+ */
+function useRouteChangeA11y(mainRef: RefObject<HTMLElement | null>) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const [announcement, setAnnouncement] = useState('')
+  const previous = useRef(pathname) // (comparar com o anterior evita agir na carga inicial, inclusive no StrictMode)
+  useEffect(() => {
+    if (previous.current === pathname) return
+    previous.current = pathname
+    // espera o título da rota (efeito dos filhos) antes de anunciar
+    const timer = setTimeout(() => {
+      mainRef.current?.focus({ preventScroll: true })
+      setAnnouncement(document.title)
+    }, 50)
+    return () => clearTimeout(timer)
+  }, [pathname, mainRef])
+  return announcement
+}
+
 /** Casca do app: link de pular para o conteúdo, header, `<main>` e footer. */
 export function RootLayout() {
   const user = useCurrentUser()
   const cartCount = useCartCount()
   const { openLogin, close } = useAuthModal()
   useExpiredSessionPrompt()
+  const mainRef = useRef<HTMLElement>(null)
+  const announcement = useRouteChangeA11y(mainRef)
 
   async function handleSignOut() {
     await signOut()
@@ -46,10 +69,13 @@ export function RootLayout() {
         onSignIn={() => openLogin()}
         onSignOut={() => void handleSignOut()}
       />
-      <main id="conteudo" tabIndex={-1} className="flex-1 outline-none">
+      <main id="conteudo" ref={mainRef} tabIndex={-1} className="flex-1 outline-none">
         <Outlet />
       </main>
       <Footer />
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-testid="route-announcer">
+        {announcement}
+      </div>
       <AuthDialog />
     </div>
   )
