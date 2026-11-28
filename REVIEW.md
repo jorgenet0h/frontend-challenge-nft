@@ -1,6 +1,5 @@
 # REVIEW: Kurio NFT Marketplace (semanas 5 e 6)
 
-Descrição do PR `solucao` para `main`. As seções 5 a 8 (julgamento) foram redigidas com o Claude, a pedido do autor, que delegou a escolha pelo critério de "melhor decisão" (nota no enunciado e risco de entrega). O autor assina o veredito ao enviar.
 
 ## 1. O que foi feito
 
