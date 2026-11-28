@@ -17,8 +17,10 @@
 
 - Fatia 5 (Carrinho): rota `/cart` em `src/compra/carrinho/` (lista, quantidade com limite, remoção, cupom, resumo vindo de `/quote`, avisos de mudança, estados), cupom de visitante em `guestCart`, merge com cupom no login, contador do Header real. Spec em `docs/specs/carrinho.md`, fidelidade em `docs/fidelidade/carrinho.md`, decisões 56-60. Reutilizáveis no checkout: `useCartQuote`, `useCart`, `queryKeys.quote`, `pushCartNotice`.
 
+- Fatia 6 (Pagamento e confirmação): `/checkout` em `src/compra/checkout/` (formulário zod, carteiras, rede, conexão simulada, revisão, envio com Idempotency-Key por tentativa, revalidação com "Confirmar novo valor") e `/order/$id` em `src/compra/pedido/` (pendente/recusado/recibo, polling, recuperação). Reutilizáveis: `useOrder`, `applyOrderUpdated`, `checkoutStorage`, `useSubmitOrder`. Spec em `docs/specs/checkout.md`, fidelidade em `docs/fidelidade/pagamento.md`, decisões 61-67.
+
 ## Em andamento
 - Nada.
 
 ## Próximo
-- Depois: Pagamento, Tempo real na UI, Perfil/Carteiras, A11y, E2E, Lighthouse, Docs.
+- Depois: Tempo real na UI, Perfil/Carteiras, A11y, E2E, Lighthouse, Docs.

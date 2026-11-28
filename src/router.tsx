@@ -5,6 +5,8 @@ import { Container } from '@/components/layout/container'
 import { Button } from '@/components/ui/button'
 import { NftDetailPage } from '@/catalogo/detalhe/nft-detail-page'
 import { CartPage } from '@/compra/carrinho/cart-page'
+import { CheckoutPage } from '@/compra/checkout/checkout-page'
+import { OrderPage } from '@/compra/pedido/order-page'
 import { CatalogoPage } from '@/catalogo/catalogo-page'
 import { parseCatalogoSearch, parseSearchString, stringifySearchObject, type CatalogoSearch } from '@/catalogo/search'
 import { Placeholder } from '@/routes/placeholder'
@@ -77,7 +79,17 @@ const checkoutRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/checkout',
   beforeLoad: requireSession,
-  component: () => <Placeholder title="Pagamento" note="Pagamento e confirmação entram na fatia 6." />,
+  component: CheckoutPage,
+})
+
+const orderRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/order/$id',
+  beforeLoad: requireSession,
+  component: function OrderRoute() {
+    const { id } = orderRoute.useParams()
+    return <OrderPage id={id} />
+  },
 })
 
 const profileRoute = createRoute({
@@ -105,6 +117,7 @@ const routeTree = rootRoute.addChildren([
   nftRoute,
   cartRoute,
   checkoutRoute,
+  orderRoute,
   profileRoute,
   walletsRoute,
   styleguideRoute,

@@ -179,14 +179,14 @@ describe('rotas privadas e sessão', () => {
   it('sessão expirada no checkout: aviso acessível e login com redirect para o contexto atual', async () => {
     await loginAs(ANA)
     const { router } = renderApp('/checkout')
-    await screen.findByRole('heading', { name: 'Pagamento' })
+    await screen.findByRole('heading', { name: 'Pagamento com carteira' })
     act(() => sessionStore.expire('SESSION_EXPIRED'))
     const d = within(await dialog())
     expect(d.getByRole('alert')).toHaveTextContent('Sua sessão expirou')
     expect(router.state.location.pathname).toBe('/checkout')
     expect(router.state.location.search).toEqual({ auth: 'login', redirect: '/checkout' })
     // a página continua montada por baixo do modal
-    expect(screen.getByRole('heading', { name: 'Pagamento', hidden: true })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Pagamento com carteira', hidden: true })).toBeInTheDocument()
   })
 
   it('com sessão restaurada, o logout pelo menu volta ao início e mostra "Entrar"', async () => {
