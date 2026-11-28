@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { login, logout, mergeCart, register } from '@/api/endpoints'
+import { login, logout, mergeCart, register, setCoupon } from '@/api/endpoints'
 import { sessionStore } from '@/api/session-store'
 import type { LoginInput, RegisterInput, Session } from '@/domain/schemas'
 import { guestCart } from '@/lib/guest-cart'
@@ -10,7 +10,15 @@ export async function mergeGuestCart(queryClient: QueryClient, userId: string) {
   const items = guestCart.getItems()
   if (items.length === 0) return
   try {
-    const cart = await mergeCart(items)
+    let cart = await mergeCart(items)
+    const coupon = guestCart.getCoupon()
+    if (coupon && !cart.couponCode) {
+      try {
+        cart = await setCoupon(coupon)
+      } catch {
+        /* cupom já inválido ou expirado: segue sem ele */
+      }
+    }
     guestCart.clear()
     queryClient.setQueryData(queryKeys.cart(userId), cart)
   } catch {

@@ -15,8 +15,10 @@
 
 - Fatia 4 (Detalhe do NFT e favoritos): rota `/nft/$id` em `src/catalogo/detalhe/` (skeleton, galeria, edições, quantidade com limite, comprar/adicionar, 404, erro com retry, itens fora de escopo indisponíveis) e favoritos otimistas com rollback em `src/catalogo/favoritos/` (também nos cards). Spec em `docs/specs/detalhe-nft.md`, fidelidade em `docs/fidelidade/detalhe.md`, decisões 52-55.
 
+- Fatia 5 (Carrinho): rota `/cart` em `src/compra/carrinho/` (lista, quantidade com limite, remoção, cupom, resumo vindo de `/quote`, avisos de mudança, estados), cupom de visitante em `guestCart`, merge com cupom no login, contador do Header real. Spec em `docs/specs/carrinho.md`, fidelidade em `docs/fidelidade/carrinho.md`, decisões 56-60. Reutilizáveis no checkout: `useCartQuote`, `useCart`, `queryKeys.quote`, `pushCartNotice`.
+
 ## Em andamento
 - Nada.
 
 ## Próximo
-- Depois: Carrinho, Pagamento, Tempo real na UI, Perfil/Carteiras, A11y, E2E, Lighthouse, Docs.
+- Depois: Pagamento, Tempo real na UI, Perfil/Carteiras, A11y, E2E, Lighthouse, Docs.

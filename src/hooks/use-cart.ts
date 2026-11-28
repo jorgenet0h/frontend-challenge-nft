@@ -3,12 +3,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCurrentUser } from '@/api/session-store'
 import { addCartItem, getCart } from '@/api/endpoints'
 import type { CartItem } from '@/domain/schemas'
-import { guestCart, useGuestCartItems } from '@/lib/guest-cart'
+import { guestCart, useGuestCartItems, useGuestCoupon } from '@/lib/guest-cart'
 import { queryKeys } from '@/lib/query-keys'
 
 export function useCart() {
   const user = useCurrentUser()
   const guestItems = useGuestCartItems()
+  const guestCoupon = useGuestCoupon()
   const query = useQuery({
     queryKey: queryKeys.cart(user?.id ?? 'guest'),
     queryFn: ({ signal }) => getCart({ signal }),
@@ -18,7 +19,7 @@ export function useCart() {
   return {
     isGuest: !user,
     items,
-    couponCode: user ? (query.data?.couponCode ?? null) : null,
+    couponCode: user ? (query.data?.couponCode ?? null) : guestCoupon,
     /** Total de unidades (soma das quantidades). */
     count: items.reduce((sum, item) => sum + item.quantity, 0),
     isPending: user ? query.isPending : false,

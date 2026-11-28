@@ -4,6 +4,7 @@ import { RootLayout } from '@/components/layout/root-layout'
 import { Container } from '@/components/layout/container'
 import { Button } from '@/components/ui/button'
 import { NftDetailPage } from '@/catalogo/detalhe/nft-detail-page'
+import { CartPage } from '@/compra/carrinho/cart-page'
 import { CatalogoPage } from '@/catalogo/catalogo-page'
 import { parseCatalogoSearch, parseSearchString, stringifySearchObject, type CatalogoSearch } from '@/catalogo/search'
 import { Placeholder } from '@/routes/placeholder'
@@ -69,7 +70,7 @@ const nftRoute = createRoute({
 const cartRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/cart',
-  component: () => <Placeholder title="Carrinho" note="Resumo e cupom entram na fatia 5." />,
+  component: CartPage,
 })
 
 const checkoutRoute = createRoute({
