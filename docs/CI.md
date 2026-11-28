@@ -27,7 +27,7 @@ Configurada via `gh api -X PUT repos/jorgenet0h/frontend-challenge-nft/branches/
 
 - checks obrigatórios: `lint`, `typecheck`, `build`, `test (cobertura >= 90%)`, `audit`;
 - `strict: true` (a branch do PR precisa estar atualizada com a `main`);
-- `enforce_admins: false`: o dono do repositório ainda pode forçar o merge com `--admin`. Para valer também para administradores, trocar para `true`;
+- `enforce_admins: true`: a regra vale também para administradores (o dono não consegue forçar o merge com `--admin`). Ativado depois da configuração inicial, via `POST .../protection/enforce_admins`;
 - sem exigência de revisão obrigatória e sem restrição de push.
 
 ### Teste do bloqueio (PR #3, fechado sem merge)
