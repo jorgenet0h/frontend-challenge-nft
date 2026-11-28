@@ -51,3 +51,21 @@ npx vitest run src/conta/carteiras/carteiras-ui.test.tsx && npm run typecheck &&
 **4. Critério além do gate**: usar `isSameWalletAddress` (sem comparar strings de novo no formulário); sem `try/catch` falso; sem estado novo desnecessário; o tratamento do 409 do servidor continua existindo.
 
 **5. Se falhar 3x**: reviso a task (talvez falte dizer onde a validação mora: `superRefine` ou no `onSubmit`), antes de culpar o agente.
+
+## Task T001b (reescrita da T001, após falha por gate mal escrito)
+
+A T001 acima falhou na tentativa 1: o `npm run typecheck` global quebra por causa do teste vermelho da T002, que já está commitado. O gate da T001 era impossível de passar antes da T002. A T001 fica registrada como falhou; a T001b é uma linha nova.
+
+**1. O quê**: igual à T001.
+
+**2. De onde vem**: igual à T001.
+
+**3. Gate** (sem typecheck global; o typecheck completo roda depois da T003, quando não há mais teste vermelho):
+
+```bash
+npx vitest run src/catalogo/contar-filtros.test.ts && npm run lint
+```
+
+**4. Critério além do gate**: igual à T001.
+
+**5. Se falhar 3x**: reviso o gate, depois a task.
