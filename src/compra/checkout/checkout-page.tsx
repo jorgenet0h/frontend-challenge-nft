@@ -304,8 +304,12 @@ export function CheckoutPage() {
             setReview(null)
           }}
           onSend={(changed) => {
-            // Resposta perdida (timeout): o retry reenvia a MESMA cotação revisada (mesma chave de idempotência).
-            // Eventos de tempo real causados pelo próprio pedido (estoque) não podem trocar o quoteId.
+            // Resposta perdida (timeout): o retry reenvia o MESMO conteúdo (mesma chave de idempotência), mesmo que
+            // o pedido já tenha sido liquidado e esvaziado o carrinho vivo (achado pelo E2E).
+            if (submitter.failure?.kind === 'timeout') {
+              submitter.retryLast()
+              return
+            }
             const sending = failure?.kind === 'timeout' ? review.reviewed : quote
             if (changed) setReview({ ...review, reviewed: quote })
             submitter.submit(buildInput({ name: review.data.collector.name, email: review.data.collector.email }, sending))

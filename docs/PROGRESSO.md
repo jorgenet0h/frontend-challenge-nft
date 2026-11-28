@@ -25,8 +25,10 @@
 
 - Fatia 9 (Início completa + Responsividade e acessibilidade): `src/inicio/` (hero com "Destaques" da API, promoções e blog estáticos com avisos "Indisponível nesta demonstração"), spec `docs/specs/home-completa.md`, fidelidade `docs/fidelidade/home.md`; a11y transversal (axe 24 -> 0, contraste de tokens, títulos por rota, foco em troca de rota e modais, zoom 400% sem overflow) em `docs/fidelidade/a11y.md`, scripts `a11y-audit`, `a11y-keyboard`, `contrast`, testes `src/a11y.test.tsx`. Decisões 81-89.
 
+- Fatia 10 (E2E Playwright): config, fixtures, specs 01-12 (desktop e mobile) e regressão visual (Início, Detalhe, Carrinho, Pagamento) com baselines versionadas. Spec em `docs/specs/e2e.md`, decisões 90-94 (2 bugs do app corrigidos).
+
 ## Em andamento
 - Nada.
 
 ## Próximo
-- Depois: E2E, Lighthouse, Docs.
+- Depois: Lighthouse, Docs.

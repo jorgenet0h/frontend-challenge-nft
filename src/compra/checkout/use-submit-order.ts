@@ -48,6 +48,7 @@ export function describeFailure(error: unknown): SubmitFailure {
 export function useSubmitOrder(userId: string | null, onCreated: (order: Order) => void) {
   const inFlight = useRef(false)
   const attempt = useRef<Attempt | null>(null)
+  const lastInput = useRef<CreateOrderInput | null>(null)
 
   function keyFor(uid: string, input: CreateOrderInput): string {
     const fingerprint = JSON.stringify(input)
@@ -91,14 +92,24 @@ export function useSubmitOrder(userId: string | null, onCreated: (order: Order) 
     },
   })
 
+  function submit(input: CreateOrderInput) {
+    if (inFlight.current) return
+    inFlight.current = true
+    lastInput.current = input
+    mutation.mutate(input)
+  }
+
   return {
     mutation,
     failure: mutation.error ? describeFailure(mutation.error) : null,
     /** Dispara o envio; ignora chamadas enquanto outra estiver em andamento. */
-    submit(input: CreateOrderInput) {
-      if (inFlight.current) return
-      inFlight.current = true
-      mutation.mutate(input)
+    submit,
+    /**
+     * Reenvia exatamente o último conteúdo (mesma chave de idempotência). Necessário após timeout: o pedido pode
+     * ter sido criado e liquidado, e o carrinho vivo já estar vazio, mas o retry deve ser o mesmo pedido.
+     */
+    retryLast() {
+      if (lastInput.current) submit(lastInput.current)
     },
     reset: () => mutation.reset(),
   }

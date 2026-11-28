@@ -21,6 +21,9 @@ export async function mergeGuestCart(queryClient: QueryClient, userId: string) {
     }
     guestCart.clear()
     queryClient.setQueryData(queryKeys.cart(userId), cart)
+    // O GET /cart disparado pelo login pode ter saído antes do merge e chegar depois: a invalidação cancela
+    // essa resposta em voo e busca o carrinho já mesclado (achado pelo E2E: carrinho vazio após login).
+    void queryClient.invalidateQueries({ queryKey: queryKeys.cart(userId) })
   } catch {
     /* mantém o carrinho local */
   }
