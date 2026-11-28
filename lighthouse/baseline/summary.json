@@ -1,0 +1,344 @@
+{
+  "environment": {
+    "generatedAt": "2026-11-28T18:21:16.924Z",
+    "lighthouse": "13.6.0",
+    "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "chromeChannel": "Chrome do sistema (chrome-launcher)",
+    "node": "v24.19.0",
+    "os": "Windows_NT 10.0.19045 (win32 x64)",
+    "cpu": "Intel(R) Core(TM) i5-4590 CPU @ 3.30GHz x4",
+    "memoryGB": 16,
+    "dependencies": {
+      "lighthouse": "^13.6.0",
+      "chrome-launcher": "^1.2.3"
+    },
+    "conditions": {
+      "build": "npm run build (VITE_MOCKS=on), servido por vite preview",
+      "scenario": "default (?reset=1), latência normal do mock",
+      "throttling": "simulado (padrão Lighthouse): mobile = 4G lenta + CPU 4x; desktop = preset desktop",
+      "runs": 3,
+      "aggregate": "mediana por categoria e por métrica",
+      "browser": "headless, perfil novo a cada medição"
+    }
+  },
+  "targets": {
+    "performance": 90,
+    "accessibility": 95,
+    "best-practices": 95,
+    "seo": 90
+  },
+  "combos": [
+    {
+      "page": "home",
+      "label": "Início",
+      "path": "/?reset=1",
+      "profile": "mobile",
+      "samples": [
+        {
+          "run": 1,
+          "scores": {
+            "performance": 96,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcp": 793.9275,
+            "cls": 0.02121640360429452,
+            "tbt": 213.53625,
+            "fcp": 793.9275,
+            "si": 867.4592537072931,
+            "tti": 3307.8549999999996
+          },
+          "runWarnings": []
+        },
+        {
+          "run": 2,
+          "scores": {
+            "performance": 99,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcp": 775.9550999999999,
+            "cls": 0.0373208373432899,
+            "tbt": 135.02245000000005,
+            "fcp": 775.9550999999999,
+            "si": 775.9550999999999,
+            "tti": 3275.9102000000003
+          },
+          "runWarnings": []
+        },
+        {
+          "run": 3,
+          "scores": {
+            "performance": 96,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcp": 778.1766,
+            "cls": 0.02121640360429452,
+            "tbt": 242,
+            "fcp": 778.1766,
+            "si": 854.1989001052975,
+            "tti": 3280.3531999999996
+          },
+          "runWarnings": []
+        }
+      ],
+      "medians": {
+        "scores": {
+          "performance": 96,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 92
+        },
+        "metrics": {
+          "lcp": 778.1766,
+          "cls": 0.02121640360429452,
+          "tbt": 213.53625,
+          "fcp": 778.1766,
+          "si": 854.1989001052975,
+          "tti": 3280.3531999999996
+        }
+      }
+    },
+    {
+      "page": "home",
+      "label": "Início",
+      "path": "/?reset=1",
+      "profile": "desktop",
+      "samples": [
+        {
+          "run": 1,
+          "scores": {
+            "performance": 99,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcp": 837.24925,
+            "cls": 0.002834676140689546,
+            "tbt": 1.5,
+            "fcp": 535.9993999999999,
+            "si": 535.9993999999999,
+            "tti": 839.2492500000001
+          },
+          "runWarnings": []
+        },
+        {
+          "run": 2,
+          "scores": {
+            "performance": 99,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcp": 825.1555,
+            "cls": 0.002834676140689546,
+            "tbt": 1.5,
+            "fcp": 526.3244,
+            "si": 526.3244,
+            "tti": 827.1555000000001
+          },
+          "runWarnings": []
+        },
+        {
+          "run": 3,
+          "scores": {
+            "performance": 99,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcp": 844.66725,
+            "cls": 0.002834676140689546,
+            "tbt": 2.5,
+            "fcp": 542.5337999999999,
+            "si": 542.5337999999999,
+            "tti": 846.66725
+          },
+          "runWarnings": []
+        }
+      ],
+      "medians": {
+        "scores": {
+          "performance": 99,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 92
+        },
+        "metrics": {
+          "lcp": 837.24925,
+          "cls": 0.002834676140689546,
+          "tbt": 1.5,
+          "fcp": 535.9993999999999,
+          "si": 535.9993999999999,
+          "tti": 839.2492500000001
+        }
+      }
+    },
+    {
+      "page": "detail",
+      "label": "Detalhe do NFT",
+      "path": "/nft/nft-001?reset=1",
+      "profile": "mobile",
+      "samples": [
+        {
+          "run": 1,
+          "scores": {
+            "performance": 91,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcp": 3018.146300000001,
+            "cls": 0,
+            "tbt": 198,
+            "fcp": 768.1463000000001,
+            "si": 851.0397952537644,
+            "tti": 3066.9926000000005
+          },
+          "runWarnings": []
+        },
+        {
+          "run": 2,
+          "scores": {
+            "performance": 92,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcp": 3015.6354,
+            "cls": 0,
+            "tbt": 162.5,
+            "fcp": 765.6353999999999,
+            "si": 765.6353999999999,
+            "tti": 3063.5208000000002
+          },
+          "runWarnings": []
+        },
+        {
+          "run": 3,
+          "scores": {
+            "performance": 92,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcp": 3018.8095000000008,
+            "cls": 0,
+            "tbt": 164,
+            "fcp": 768.8095000000001,
+            "si": 768.8095000000001,
+            "tti": 3069.419000000001
+          },
+          "runWarnings": []
+        }
+      ],
+      "medians": {
+        "scores": {
+          "performance": 92,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 92
+        },
+        "metrics": {
+          "lcp": 3018.146300000001,
+          "cls": 0,
+          "tbt": 164,
+          "fcp": 768.1463000000001,
+          "si": 768.8095000000001,
+          "tti": 3066.9926000000005
+        }
+      }
+    },
+    {
+      "page": "detail",
+      "label": "Detalhe do NFT",
+      "path": "/nft/nft-001?reset=1",
+      "profile": "desktop",
+      "samples": [
+        {
+          "run": 1,
+          "scores": {
+            "performance": 96,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcp": 712.5699999999999,
+            "cls": 0.12277823753918347,
+            "tbt": 0,
+            "fcp": 219.82799999999997,
+            "si": 262.5475793088428,
+            "tti": 712.5699999999999
+          },
+          "runWarnings": []
+        },
+        {
+          "run": 2,
+          "scores": {
+            "performance": 96,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcp": 717.129,
+            "cls": 0.12277823753918347,
+            "tbt": 0,
+            "fcp": 222.0516,
+            "si": 291.1052129482874,
+            "tti": 717.1290000000001
+          },
+          "runWarnings": []
+        },
+        {
+          "run": 3,
+          "scores": {
+            "performance": 96,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcp": 703.7644999999999,
+            "cls": 0.12277823753918347,
+            "tbt": 0,
+            "fcp": 216.7058,
+            "si": 251.5568053169501,
+            "tti": 703.7645
+          },
+          "runWarnings": []
+        }
+      ],
+      "medians": {
+        "scores": {
+          "performance": 96,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 92
+        },
+        "metrics": {
+          "lcp": 712.5699999999999,
+          "cls": 0.12277823753918347,
+          "tbt": 0,
+          "fcp": 219.82799999999997,
+          "si": 262.5475793088428,
+          "tti": 712.5699999999999
+        }
+      }
+    }
+  ]
+}

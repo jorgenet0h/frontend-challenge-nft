@@ -27,8 +27,10 @@
 
 - Fatia 10 (E2E Playwright): config, fixtures, specs 01-12 (desktop e mobile) e regressão visual (Início, Detalhe, Carrinho, Pagamento) com baselines versionadas. Spec em `docs/specs/e2e.md`, decisões 90-94 (2 bugs do app corrigidos).
 
+- Fatia 11 (Lighthouse): `lighthouse/run.mjs` + config, relatórios em `lighthouse/reports/` (3 medições, medianas; todas as metas atingidas), otimizações guiadas (robots.txt, fetchpriority, esqueleto sem CLS), README e ARCHITECTURE. Spec em `docs/specs/lighthouse.md`, decisões 95-98.
+
 ## Em andamento
 - Nada.
 
 ## Próximo
-- Depois: Lighthouse, Docs.
+- Depois: Docs.

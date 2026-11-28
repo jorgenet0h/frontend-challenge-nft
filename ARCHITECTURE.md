@@ -53,3 +53,13 @@ Código em `src/conta/` (suporte transversal, não é um terceiro contexto); spe
 - Playwright (Chromium) em `e2e/`, projetos `desktop` (1440x900) e `mobile` (414x896, touch), contra `npm run build && npm run preview` (porta 4173, mocks ligados). Um arquivo por item da seção 9 do enunciado (`01-catalogo` ... `12-skeleton-falha`) e `13-visual`; mapeamento em `docs/specs/e2e.md`.
 - Isolamento: `boot()` em `e2e/fixtures.ts` limpa `localStorage`, chama `__mock.reset(cenário)`, recarrega a página (o `EventGate` não zera na reconexão) e zera a latência. Tempo real só via `socket.io-client` do app.
 - Baselines em `e2e/__snapshots__/` (versionadas, sem sufixo de plataforma): geradas em Windows/Chromium e podem diferir em outro SO; regenerar com `npm run test:e2e:update`. Relatório HTML em `playwright-report/` e traces em `test-results/` (ignorados no Git; trace `retain-on-failure`).
+
+## Performance e Lighthouse (fatia 11)
+- `npm run lighthouse` (`lighthouse/run.mjs` + `lighthouse/lighthouse.config.mjs`): build com mocks, preview na 4174,
+  Início e Detalhe (`/nft/nft-001`), mobile e desktop, 3 medições (Chrome novo por medição), mediana por categoria
+  e métrica; relatórios HTML/JSON, `summary.json` e `SUMMARY.md` em `lighthouse/reports/` (versionados). Como
+  reproduzir, antes/depois e justificativas em `lighthouse/README.md`.
+- Resultado final: todas as metas atingidas (Performance 92-100, A11y 100, BP 100, SEO 100). Maior fraqueza: LCP do
+  Detalhe mobile (3,0 s), porque a imagem depende da resposta da API (mock com latência real) e do JS do MSW.
+- Otimizações do app: `robots.txt`, `fetchpriority="high"` na imagem do Detalhe, esqueleto do Detalhe com `min-h-dvh`
+  (evita CLS do rodapé). Code-splitting de rotas e `modulepreload` foram testados e descartados (pioraram a nota).
