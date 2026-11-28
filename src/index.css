@@ -1,1 +1,139 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/roboto-mono';
+
+/*
+ * Tokens extraídos dos PNGs do Figma por scripts/extract-tokens.mjs (docs/fidelidade/tokens.json).
+ * Tipografia: o Figma usa uma monoespaçada; a família livre mais próxima é Roboto Mono (suposição
+ * registrada em ARCHITECTURE.md e docs/DECISOES-PARA-REVISAO.md). Sem CDN: via @fontsource.
+ */
+@theme {
+  --font-sans: 'Roboto Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-mono: 'Roboto Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --color-background: #140d0a;
+  --color-surface: #241612;
+  --color-surface-strong: #38220f;
+  --color-foreground: #f5f1eb;
+  --color-muted: #cfb28c;
+  --color-primary: #d28a4c;
+  --color-primary-hover: #e09a5c;
+  --color-primary-foreground: #140d0a;
+  --color-accent: #e89b55;
+  --color-line: #8b5b33;
+  /* Borda de campos/controles: #3f2319 (Figma) tinha 1,3:1 sobre o fundo; WCAG 1.4.11 pede 3:1 (scripts/contrast.mjs). */
+  --color-border: #8b5b33;
+  --color-old-price: #b39463;
+  /* Não amostradas do Figma (asterisco de obrigatório e erros ficam em salmão/vermelho). */
+  --color-danger: #ff8a73;
+  --color-success: #8fd19e;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 12px;
+  --radius-xl: 24px;
+
+  --shadow-dialog: 0 24px 64px -12px rgb(0 0 0 / 0.7);
+  --shadow-toast: 0 12px 32px -8px rgb(0 0 0 / 0.6);
+
+  /* 1200 px de conteúdo + 2 x 32 px de gutter (ver Container) */
+  --container-page: 1264px;
+
+  --breakpoint-xs: 414px;
+
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-fade-in: fade-in 150ms ease-out;
+  --animate-slide-in-left: slide-in-left 220ms ease-out;
+  --animate-slide-in-right: slide-in-right 220ms ease-out;
+  --animate-slide-in-bottom: slide-in-bottom 220ms ease-out;
+
+  @keyframes shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  @keyframes slide-in-bottom {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-background);
+  }
+  body {
+    margin: 0;
+    min-width: 320px;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+}
+
+@layer base {
+  /* Movimento reduzido: sem transições e sem rolagem suave (as animações decorativas estão em utilities). */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Animações decorativas desligadas para quem pede menos movimento. */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-shimmer,
+    .animate-fade-in,
+    .animate-slide-in-left,
+    .animate-slide-in-right,
+    .animate-slide-in-bottom {
+      animation: none !important;
+    }
+  }
+}
