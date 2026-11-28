@@ -17,3 +17,10 @@ export const walletFormSchema = z.object({
   referralCode: z.string().trim().max(20, 'Máximo de 20 caracteres'),
 })
 export type WalletFormValues = z.infer<typeof walletFormSchema>
+
+/** Compara endereços ignorando espaços nas pontas e caixa; vazio nunca é igual a nada. */
+export function isSameWalletAddress(a: string, b: string): boolean {
+  const left = a.trim().toLowerCase()
+  const right = b.trim().toLowerCase()
+  return left !== '' && left === right
+}
