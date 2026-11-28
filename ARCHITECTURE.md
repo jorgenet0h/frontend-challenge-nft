@@ -1,6 +1,135 @@
 # Arquitetura
 
-(Documento completo na fatia de documentação; abaixo, o que já está decidido.)
+Kurio: marketplace de NFTs em SPA (React 19, TypeScript, Vite, TanStack Router e Query, Axios, Tailwind 4, Radix). Não há backend: toda a API e o Socket.IO são simulados na camada de rede por MSW 2 (`src/mocks/`), ligados por `VITE_MOCKS=on` (inclusive no build de demonstração). Este documento reúne contratos, política de sessão, estado do carrinho, cache, reconciliação REST × Socket.IO, limitações do mock, decisões de UX e desvios do Figma. As decisões numeradas e as alternativas descartadas ficam em `docs/DECISOES-PARA-REVISAO.md`; como executar, no `README.md`.
+
+## Camadas e pastas
+
+| Camada | Pasta | Responsabilidade |
+|---|---|---|
+| Contratos | `src/domain/schemas.ts` | Única fonte de verdade (zod): REST, erros e eventos. Cliente, handlers MSW e testes importam daqui. |
+| Transporte | `src/api/` | Cliente Axios único (`client.ts`), `ApiError` e normalização (`errors.ts`), endpoints tipados e validados (`endpoints.ts`), sessão (`session-store.ts`). Sem respostas fictícias. |
+| Estado de servidor | `src/lib/query-client.ts`, `query-keys.ts` | TanStack Query; chaves privadas sempre com `userId`. |
+| Tempo real | `src/realtime/` | `connectRealtime`, `EventGate`, aplicação de eventos no cache, `RealtimeProvider`. |
+| Mocks | `src/mocks/` | Engine, banco com persistência, handlers, 14 cenários, controle `window.__mock`, socket simulado. |
+| Contextos | `src/catalogo/`, `src/compra/` | Bounded contexts (ver `GLOSSARIO.md`); `src/inicio/` compõe a Home; `src/conta/` e `src/auth/` são suporte. |
+| UI | `src/components/ui/`, `layout/`, `auth/` | Design system (tokens extraídos do Figma, componentes Radix + CVA). |
+
+Rotas por código em `src/router.tsx` (TanStack Router): `/`, `/nft/$id`, `/cart`, `/checkout` (privada), `/order/$id`, `/profile` (privada), `/wallets` (privada), `/styleguide`; rota inexistente cai em uma página 404. Login e cadastro são modais controlados por `?auth=login|register&redirect=`.
+
+## Contratos REST
+
+Base `/api` (`VITE_API_URL` a sobrescreve). Toda resposta é validada com zod em `endpoints.ts`; falha de contrato vira erro, não dado silencioso. Chamadas autenticadas levam `Authorization: Bearer <token>`.
+
+| Recurso | Método e caminho | Observações |
+|---|---|---|
+| Sessão | `POST /auth/register`, `POST /auth/login`, `GET /auth/session`, `POST /auth/logout` | Login e cadastro devolvem `{ token, user }`; cadastro duplicado: 409 `EMAIL_TAKEN`/`USERNAME_TAKEN`. |
+| NFTs | `GET /nfts` | Query: `q`, `collection`, `category`, `minPrice`, `maxPrice`, `tab`, `sort`, `page`, `pageSize`. Resposta: itens, `total`, `totalPages` e eco `query`. |
+| NFTs | `GET /nfts/facets`, `GET /nfts/:id` | Coleções, categorias e faixa de preço; detalhe com edições, disponibilidade, `maxPerOrder` e `version`. |
+| Favoritos | `GET /favorites`, `PUT /favorites/:nftId`, `DELETE /favorites/:nftId` | Idempotentes; devolvem a lista inteira. |
+| Carrinho | `GET /cart`, `POST /cart/items`, `PATCH` e `DELETE /cart/items/:nftId/:editionId`, `PUT` e `DELETE /cart/coupon`, `POST /cart/merge` | Do servidor, por usuário. `merge` recebe o carrinho de visitante. |
+| Cotação | `POST /quote` | Entrada: itens, cupom, rede. Saída: linhas com preço atual e disponibilidade, desconto, taxa de rede, total, `quoteId` e avisos. Todos os números vêm daqui (a UI não calcula total). |
+| Pedidos | `POST /orders` (header `Idempotency-Key` obrigatório), `GET /orders/:id`, `GET /orders` | Status `pending`, `confirmed`, `declined` (os dois últimos são terminais). Mesma chave e mesmo corpo: mesmo pedido; mesma chave com corpo diferente: 409 `IDEMPOTENCY_CONFLICT`. |
+| Perfil | `GET` e `PATCH /profile`, `PUT` e `DELETE /profile/avatar`, `PUT /profile/password` | Avatar PNG/JPEG/WebP até 512 KB, validado antes de enviar. |
+| Carteiras | `GET` e `POST /wallets`, `PATCH /wallets/:id` | Uma principal e uma secundária; endereço repetido: 409 `WALLET_EXISTS`. |
+
+Erros (`{ error: { code, message, fields?, details? } }`), todos normalizados em `ApiError` (`code`, `status`, `fields`):
+
+| Situação | Status e código |
+|---|---|
+| Validação | 422 `VALIDATION_ERROR` (com `fields`), `QUANTITY_LIMIT`, `COUPON_INVALID`, `COUPON_EXPIRED`, `WALLET_REQUIRED` |
+| Sessão inválida ou expirada | 401 `SESSION_EXPIRED`, `SESSION_INVALID`, `INVALID_CREDENTIALS` |
+| Permissão | 403 `FORBIDDEN` |
+| Inexistente | 404 `NFT_NOT_FOUND`, `ORDER_NOT_FOUND`, `NOT_FOUND` |
+| Conflito | 409 `AVAILABILITY_CONFLICT`, `QUOTE_CHANGED`, `IDEMPOTENCY_CONFLICT`, `EMAIL_TAKEN`, `USERNAME_TAKEN`, `WALLET_EXISTS`, `WALLET_SLOT_TAKEN`; 400 `IDEMPOTENCY_KEY_REQUIRED` |
+| Transitório | 503 `TRANSIENT_ERROR`, 500 `SERVER_ERROR`; do cliente: `NETWORK_ERROR` (sem conexão) e `TIMEOUT` (Axios, `VITE_HTTP_TIMEOUT_MS`, padrão 10 s) |
+
+Cupons de demonstração: `WELCOME10` (10%), `SAVE005` (0,05 ETH), `SUMMER20` (expirado). Taxa de rede por rede (Ethereum: 0,016 ETH). Dinheiro é sempre `string` decimal em ETH e a aritmética usa wei em `bigint` (`src/lib/eth.ts`), nunca `number`.
+
+## Eventos Socket.IO
+
+Namespace `/`, caminho `/socket.io`, só WebSocket, `auth: { token }`. Todo evento carrega `eventId` (identidade estável), `resource` (`{ type, id }`), `version` (inteiro crescente) e `occurredAt`.
+
+| Evento | Payload (`data`) | Efeito no cliente |
+|---|---|---|
+| `nft.updated` | `nftId`, `priceEth`, `oldPriceEth`, `editions[{ editionId, available }]` | Atualiza listas e detalhe no cache, invalida cotações que contêm o NFT, avisa no carrinho e no checkout ou por toast. |
+| `order.updated` | `orderId`, `status`, `declineReason` (e `userId` no envelope) | Atualiza o pedido em cache; em estado terminal invalida carrinho, cotações e catálogo. Evento de outro `userId` é descartado. |
+
+## Política de sessão
+
+- Token e usuário em `sessionStore` (memória e `localStorage`, chave `kurio.session`); `status`: `anonymous`, `authenticated`, `expired`. No boot a sessão é restaurada do armazenamento e validada pelo servidor.
+- O interceptor de resposta do Axios converte falhas em `ApiError`; `SESSION_EXPIRED` ou `SESSION_INVALID` com token presente chamam `sessionStore.expire(code)`: o usuário vê o aviso, é levado ao login e o destino volta em `redirect` (validado por `safe-redirect`: só caminho interno, nunca `//host` nem URL absoluta).
+- Rotas privadas (`/checkout`, `/profile`, `/wallets`) redirecionam por `beforeLoad` para `/?auth=login&redirect=<destino>`.
+- Logout, expiração e troca de usuário removem do cache todas as chaves privadas (`PRIVATE_ROOTS`: `cart`, `favorites`, `profile`, `wallets`, `orders`, `quote`), mantêm o catálogo público e desconectam o socket. Dados privados sempre levam o `userId` na chave, então um usuário nunca lê o cache do outro.
+- Senhas nunca ficam em claro no banco do mock.
+
+## Estado do carrinho
+
+- **Autenticado:** o carrinho é do servidor (`/cart`, chave `['cart', userId]`); itens, quantidade e cupom mudam por mutations que atualizam o cache com a resposta. O contador do Header lê o mesmo cache.
+- **Visitante:** `src/lib/guest-cart.ts` guarda itens e cupom em `localStorage` (`kurio.guestcart`, `kurio.guestcoupon`), sem respostas fictícias. Ao entrar, `POST /cart/merge` junta os itens (respeitando `maxPerOrder` e disponibilidade) e o cupom, e o carrinho local é esvaziado. A cotação do visitante usa o mesmo `POST /quote` (chave com `guest`).
+- **Resumo e checkout** vêm sempre de `POST /quote`. Mudança de preço ou disponibilidade durante a navegação gera aviso (`pushCartNotice`) e nova cotação com outro `quoteId`; o envio do pedido nunca usa cotação antiga (ver reconciliação).
+- **Pedido:** `Idempotency-Key` por tentativa; o `orderId` pendente é guardado (`kurio.pendingOrder.<userId>`) e recuperado após timeout, queda de conexão ou refresh, sem criar outra compra.
+
+## Cache, retries e sincronização
+
+| Item | Política |
+|---|---|
+| Padrão global | `staleTime` 30 s, `retry: 1`, `refetchOnWindowFocus: false`. |
+| Listagem de NFTs | Chave `['nfts','list', params normalizados]`; `placeholderData: keepPreviousData` (atualização em segundo plano sem piscar); `signal` repassado ao Axios (cancelamento) e descarte de resposta cujo eco `query` difere dos parâmetros atuais (respostas fora de ordem). |
+| Facetas | `staleTime` 5 min; falha não bloqueia a listagem. |
+| Detalhe, carrinho, perfil, carteiras | Chaves por recurso e usuário; mutations atualizam com `setQueryData` ou invalidam a chave. |
+| Mutations | Sem retry automático. Exceção segura: reenvio do pedido com a mesma `Idempotency-Key`. |
+| Atualização otimista | Favoritos (inclusive nos cards): aplica no cache, faz rollback do snapshot em erro e invalida ao final. |
+| Polling | `useOrder` consulta a cada 1,5 s enquanto `pending`, como reserva ao `order.updated`. |
+| Reconexão | Invalida as consultas ativas de `nfts`, `cart`, `quote`, `orders` e `favorites`. |
+| Erros | Mensagem do `ApiError` e "Tentar novamente"; esqueletos nas cargas; estados vazio, erro, sucesso e atualização em segundo plano. |
+
+A reconciliação detalhada entre REST e Socket.IO está na seção "Tempo real" abaixo.
+
+## Decisões de UX
+
+- Busca, filtros, ordenação e página na URL (histórico e links compartilháveis); `page` inválida corrigida com `replace`.
+- Login e cadastro como modais por URL, com erros de campo vindos da API, foco no primeiro campo inválido e devolução do foco ao fechar.
+- Estados explícitos em toda tela de dados (esqueleto, vazio, erro com retry); avisos em `role="status"`; foco movido para `<main>` e título anunciado a cada troca de rota.
+- Controles fora de escopo (Atividade, Ofertas, Downloads, Suporte, Watchlist, blog, login social, "Esqueceu a senha?", redes sociais, newsletter) são renderizados, mas mostram "Indisponível nesta demonstração" e não simulam sucesso.
+- Compra confirmada só com resposta do pedido (`confirmed` vindo da API ou do evento); a recusa mostra o motivo e permite nova tentativa.
+- Acessibilidade: 0 violações do axe nas telas auditadas, contraste AA nos tokens, teclado em diálogos, sem overflow horizontal de 320 a 1440 px (ver `docs/fidelidade/a11y.md`).
+
+## Desvios do Figma consolidados
+
+Detalhes e capturas por tela em `docs/fidelidade/*.md`. Não há comparação pixel a pixel automatizada contra o Figma; a regressão visual do E2E compara com baselines próprias.
+
+| Área | Desvio | Motivo |
+|---|---|---|
+| Global | Roboto Mono no lugar da fonte do Figma; cores `danger` e `success` escolhidas; logo como texto "KURIO"; ícones de redes próprios | Fonte não legível do PNG; contraste; lucide v1 sem marcas |
+| Global | Borda dos campos (`--color-border`) mais clara e placeholders mais fortes | WCAG 1.4.11 e 1.4.3 |
+| Imagens | 8 primeiros NFTs recortados dos PNGs (resolução limitada); demais em SVG placeholder determinístico | Só 4 artes existem no Figma |
+| Mobile | Header com logo, carrinho e menu em vez de barra de app com navegação inferior; sem seta de voltar; resumo de carrinho e checkout no fluxo (não fixo no rodapé) | Figma mobile é tela de app |
+| Catálogo | Sem filtro "Rede" e sem contagens; "Coleções" e "Categorias" em rádios; preço em dois campos com "Aplicar" no lugar do slider; filtros em Sheet no mobile | `Nft` sem rede no contrato; acessibilidade |
+| Detalhe | Sem nota e contagem de avaliações, Rede, Contrato e Direitos; chip "ABERTA" é estado; acréscimos (carrinho, limite por pedido) | Sem dado na API; sem números inventados |
+| Carrinho | "Finalizar compra"; coluna "Quantidade"; desconto "(-) 0.00 ETH"; totais reais da cotação | Escopo; o Figma usa preços inconsistentes com o catálogo |
+| Pagamento | Formulário reduzido, carteiras reais, provedores em rádio, conexão simulada; "Edição: 1/10" no lugar de "ID do token" | Contrato |
+| Confirmação | Ícone lucide no lugar da arte "THANK YOU"; mostra subtotal e desconto | Simplicidade |
+| Perfil e Carteiras | Dois formulários (dados e senha); sem "Apelido da carteira" no perfil; tipo de carteira é a seção; `.eth` fixo; código de indicação opcional | Endpoints distintos |
+| Início | Hero com selo de nome e preço (vem da API); três pontos viram seletor; blog e promoções estáticos com ação indisponível | O enunciado exige dados da API |
+| Geral | Estado logado mostra avatar no lugar de "Entrar"; contador do carrinho real | Estado vivo |
+
+## Armadilhas técnicas conhecidas
+
+- **MSW 2 e Socket.IO:** o MSW remove o prefixo `/socket.io/` antes de casar o handler, por isso o mock usa `ws.link('*')`; conexões sem `EIO` (HMR do Vite) seguem ao servidor real.
+- **Ping do Engine.IO:** `@mswjs/socket.io-binding` não envia pings; o mock envia o pacote `'2'` a cada 20 s.
+- **Auth do handshake:** chega como pacote bruto `40{"token":"..."}` e é lido à mão.
+- **Import dinâmico:** o build de navegador do `socket.io-client` captura o `WebSocket` global ao ser avaliado; por isso `main.tsx` faz `await startMocks()` e só então `import('./App')`, e `connectRealtime` usa `import('socket.io-client')`.
+- **Alias no Vitest:** `socket.io-client` é aliasado ao build de navegador (o de Node usa `nodebuffer`, que o WebSocket interceptado não entrega).
+- **`erasableSyntaxOnly` (TypeScript 7):** sem `enum`, `namespace` nem parameter properties; classes declaram os campos explicitamente (ver `ApiError`).
+- **Scripts portáveis:** `cross-env` nos scripts; nada de `rm -rf`, caminhos absolutos ou sintaxe específica de shell; Node >= 22.
+- **Baselines visuais:** geradas em Windows/Chromium, sem sufixo de plataforma; em outro SO podem diferir (`npm run test:e2e:update`).
+- **Service worker:** `public/mockServiceWorker.js` é servido na raiz; no deploy o `vercel.json` o serve com `Service-Worker-Allowed: /` e `no-cache` (ver `docs/DEPLOY.md`).
+- **Preview antigo no E2E:** `reuseExistingServer` fora do CI reaproveita a porta 4173; com um preview antigo rodando o `dist` pode estar desatualizado.
+- **Persistência do mock:** o banco vive em `localStorage` (`kurio.mockdb.v1`); para um estado conhecido use `?reset=1` ou `__mock.reset()`.
+
+## Limitações assumidas
+
+Sem backend real (token não verificável fora do mock, sem criptografia de transporte), sem multiusuário simultâneo real (o "outro usuário" é simulado por `emitRaw` com `userId`), sem rooms do Socket.IO, sem recuperação de estado do Engine.IO, imagens com resolução limitada, leitor de tela não avaliado e carteira "conectada" apenas simulada.
 
 ## Desvios do Figma e suposições de tipografia/assets
 
