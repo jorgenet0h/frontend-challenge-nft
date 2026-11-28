@@ -114,21 +114,25 @@ export async function logout(page: Page): Promise<void> {
 }
 
 /** Navega por um item do menu da conta (Meu perfil / Carteiras) no desktop ou no mobile. */
-export async function goToAccountPage(page: Page, item: 'Meu perfil' | 'Carteiras'): Promise<void> {
+export async function goToAccountPage(
+  page: Page,
+  item: 'Meu perfil' | 'Carteiras',
+  timeout = 20_000,
+): Promise<void> {
   if (isMobile(page)) {
-    await page.getByRole('button', { name: 'Abrir menu' }).click()
-    await page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: item }).click()
+    await page.getByRole('button', { name: 'Abrir menu' }).click({ timeout })
+    await page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: item }).click({ timeout })
   } else {
-    await openUserMenu(page, item)
+    await openUserMenu(page, item, timeout)
   }
 }
 
 /** Abre o menu do usuário e escolhe um item; repete se o cabeçalho remontar no meio do clique. */
-async function openUserMenu(page: Page, item: string): Promise<void> {
+async function openUserMenu(page: Page, item: string, timeout = 20_000): Promise<void> {
   await expect(async () => {
     await page.getByRole('button', { name: /^Menu do usuário/ }).click({ timeout: 3_000 })
     await page.getByRole('menuitem', { name: item }).click({ timeout: 3_000 })
-  }).toPass({ timeout: 20_000 })
+  }).toPass({ timeout })
 }
 
 /** Navegação SPA (sem recarregar): preserva o estado de runtime dos mocks e do socket. */

@@ -109,8 +109,13 @@ test.describe('sessão', () => {
     await goToAccountPage(page, 'Carteiras')
     await expect(page).toHaveURL(/\/wallets$/)
     await mock(page, 'expireSession')
-    // A próxima requisição autenticada (abrir o perfil, sem recarregar) recebe SESSION_EXPIRED.
-    await goToAccountPage(page, 'Meu perfil')
+    // A próxima requisição autenticada recebe SESSION_EXPIRED. Normalmente é a abertura do perfil (sem recarregar),
+    // mas um refetch em segundo plano pode consumi-la antes do clique: o menu some e o login já está aberto.
+    try {
+      await goToAccountPage(page, 'Meu perfil', 4_000)
+    } catch {
+      /* a expiração já foi consumida em segundo plano; o aviso é verificado abaixo */
+    }
     await expect(authDialog(page)).toBeVisible()
     await expect(authDialog(page).getByText('Sua sessão expirou. Entre novamente para continuar de onde parou.')).toBeVisible()
     await fillLogin(page, ANA)
