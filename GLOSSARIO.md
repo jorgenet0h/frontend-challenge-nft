@@ -20,7 +20,7 @@ Hoje o código **não** está dividido em pastas por contexto: o contrato, a API
 |---|---|---|
 | Catálogo | `src/domain/schemas.ts` (seção "NFTs": `editionSchema`, `nftSchema`, `nftListQuerySchema`, `nftListResponseSchema`, `nftFacetsSchema`, e "Favoritos"); `src/api/endpoints.ts` (`listNfts`, `getNftFacets`, `getNft`, `getFavorites`, `addFavorite`, `removeFavorite`); `src/lib/query-keys.ts` (`queryKeys.nfts`, `queryKeys.favorites`); `src/mocks/engine.ts` (`listNfts`, `nftFacets`, `getNft`, `mutateNft`, favoritos) e `src/mocks/fixtures.ts` (`buildNfts`, `NFT_COUNT`); `src/components/ui/pagination.tsx`; rotas `/` e `/nft/$id` em `src/router.tsx` | `src/catalogo/` |
 | Compra | `src/domain/schemas.ts` (seções "Carrinho", "Cotação", "Pedidos/Recibo", `walletSchema`, `networkSchema`); `src/api/endpoints.ts` (carrinho, cupom, `getQuote`, `createOrder`, `getOrder`, `listOrders`, carteiras); `src/lib/query-keys.ts` (`cart`, `quote`, `orders`, `wallets`); `src/lib/guest-cart.ts`, `src/hooks/use-cart.ts`, `src/lib/eth.ts` (aritmética em wei); `src/mocks/engine.ts` (carrinho, cupom, `computeQuote`, `createOrder`, `settleOrder`, carteiras) e `src/mocks/fixtures.ts` (`NETWORK_FEES`, `COUPONS`); `src/auth/auth-actions.ts` (apenas `mergeGuestCart`); rotas `/cart`, `/checkout` | `src/compra/` |
-| Suporte (conta/sessão e infraestrutura) | `src/auth/`, `src/components/auth/`, `src/api/client.ts`, `session-store.ts`, `errors.ts`, `src/realtime/` (transporte e `EventGate`), `src/mocks/` (infra: `db`, `runtime`, `socket`, `scenarios`), `src/components/ui/` e `layout/`, `src/lib/safe-redirect.ts`, `query-client.ts` | permanece onde está |
+| Suporte (conta/sessão e infraestrutura) | `src/conta/` (perfil, avatar, senha e carteiras do colecionador: `perfil/`, `carteiras/`, menu `conta-layout.tsx`), `src/auth/`, `src/components/auth/`, `src/api/client.ts`, `session-store.ts`, `errors.ts`, `src/realtime/` (transporte e `EventGate`), `src/mocks/` (infra: `db`, `runtime`, `socket`, `scenarios`), `src/components/ui/` e `layout/`, `src/lib/safe-redirect.ts`, `query-client.ts` | permanece onde está |
 
 Regra para o código novo: a feature de listagem do catálogo nasce em `src/catalogo/` e só importa de `domain`, `api`, `lib` e `components/ui`; nada de `src/catalogo/` importa de `src/compra/` e vice-versa, exceto a Compra consultando tipos/consultas do Catálogo.
 
@@ -57,5 +57,6 @@ Regra para o código novo: a feature de listagem do catálogo nasce em `src/cata
 | Termo | Definição |
 |---|---|
 | Sessão | Autenticação ativa do colecionador, com token e validade; pode expirar com a página aberta. |
-| Perfil | Dados do colecionador (nome de exibição, nome de usuário, nome ENS, avatar). |
+| Perfil | Dados do colecionador (nome de exibição, nome de usuário, e-mail, nome ENS, avatar); editado em `/profile` (`src/conta/perfil/`). |
+| Carteira principal e secundária | No máximo uma de cada por usuário; cadastradas em `/wallets` (`src/conta/carteiras/`) e usadas pelo checkout (mesma chave `queryKeys.wallets(userId)`). |
 | Cenário (mock) | Configuração do servidor simulado que reproduz falhas e latências para testes e demonstração. |

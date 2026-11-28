@@ -40,3 +40,11 @@ Código em `src/realtime/` (`connectRealtime`, `EventGate`, `apply-events.ts`, `
 - O MSW remove o prefixo `/socket.io/` antes de casar o handler (por isso `ws.link('*')`) e conexões sem `EIO` (HMR do Vite) seguem ao servidor real.
 - O build de navegador do `socket.io-client` captura o `WebSocket` global ao ser avaliado: ele é carregado por `import()` dinâmico, depois de `await startMocks()`. No Vitest, `socket.io-client` é aliasado para o build de navegador (o de Node usa `nodebuffer`, que o WebSocket interceptado não entrega).
 - `dropSocket` fecha a conexão com código 1012; o cliente reconecta sozinho (sem `reconnect` do servidor, sem recuperação de estado/ack).
+
+## Conta: Perfil e Carteiras (fatia 8)
+
+Código em `src/conta/` (suporte transversal, não é um terceiro contexto); spec em `docs/specs/perfil-carteiras.md`.
+
+- **Perfil** (`/profile`): consulta `queryKeys.profile(userId)`; edição de nome de exibição, usuário, e-mail e ENS (`nome.eth`, sufixo fixo na tela), avatar (PNG/JPEG/WebP até 512 KB validado antes de enviar) e senha (atual, nova, confirmação). Erros de campo da API (`ApiError.fields`) voltam no campo com foco no primeiro. Sucesso atualiza `sessionStore.updateUser` (Header) e o cache do perfil.
+- **Carteiras** (`/wallets`): uma principal e uma secundária (seções); a mutação invalida `queryKeys.wallets(userId)`, usada também pelo checkout. "Igual à carteira principal" só preenche o formulário.
+- **Desvios do Figma**: ver `docs/fidelidade/perfil-carteiras.md` (dois formulários no perfil; sem "Apelido da carteira" no perfil; carteira sem campos repetidos de perfil; código de indicação opcional; Atividade, Lista de interesse, Ofertas, Arquivos baixados e Suporte mostram "Indisponível nesta demonstração").

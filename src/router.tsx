@@ -9,7 +9,8 @@ import { CheckoutPage } from '@/compra/checkout/checkout-page'
 import { OrderPage } from '@/compra/pedido/order-page'
 import { CatalogoPage } from '@/catalogo/catalogo-page'
 import { parseCatalogoSearch, parseSearchString, stringifySearchObject, type CatalogoSearch } from '@/catalogo/search'
-import { Placeholder } from '@/routes/placeholder'
+import { CarteirasPage } from '@/conta/carteiras/carteiras-page'
+import { PerfilPage } from '@/conta/perfil/perfil-page'
 import { Styleguide } from '@/routes/styleguide'
 import { parseAuthMode, sanitizeRedirect, type AuthMode } from '@/lib/safe-redirect'
 
@@ -96,14 +97,14 @@ const profileRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/profile',
   beforeLoad: requireSession,
-  component: () => <Placeholder title="Perfil do colecionador" note="Edição de perfil entra na fatia 8." />,
+  component: PerfilPage,
 })
 
 const walletsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/wallets',
   beforeLoad: requireSession,
-  component: () => <Placeholder title="Carteiras" note="Carteiras principal e secundária entram na fatia 8." />,
+  component: CarteirasPage,
 })
 
 const styleguideRoute = createRoute({

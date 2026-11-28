@@ -21,8 +21,10 @@
 
 - Fatia 7 (Tempo real na UI): `RealtimeProvider` (`src/realtime/`) conecta com token+userId, aplica `nft.updated` (listas, detalhe, cotação, avisos) e `order.updated` (pedido pendente em tempo real, polling como reserva), reconcilia via REST na reconexão e libera tudo em logout/troca/unmount; `EventGate.observe` alimentado pelo cache. Spec em `docs/specs/tempo-real.md`, ARCHITECTURE.md (reconciliação e transporte do mock), decisões 68-73.
 
+- Fatia 8 (Perfil e Carteiras): `/profile` e `/wallets` em `src/conta/` (dados, avatar com validação, senha, carteiras principal/secundária, menu lateral com itens fora de escopo avisando "Indisponível nesta demonstração"). Spec em `docs/specs/perfil-carteiras.md`, fidelidade em `docs/fidelidade/perfil-carteiras.md`, decisões 74-80, ARCHITECTURE.md (seção Conta).
+
 ## Em andamento
 - Nada.
 
 ## Próximo
-- Depois: Perfil/Carteiras, A11y, E2E, Lighthouse, Docs.
+- Depois: A11y, E2E, Lighthouse, Docs.
