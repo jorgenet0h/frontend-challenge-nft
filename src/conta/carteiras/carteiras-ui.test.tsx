@@ -139,7 +139,18 @@ describe('carteiras: cadastro, validação e edição', () => {
     await form('Carteira principal')
     await user.click(screen.getByRole('button', { name: /Adicionar carteira secundária/ }))
     const second = within(await form('Carteira secundária'))
-    await fill(user, second, { label: 'Reserva', address: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F' })
+    server.use(
+      http.post(
+        '*/api/wallets',
+        () =>
+          HttpResponse.json(
+            { error: { code: 'WALLET_EXISTS', message: 'Esta carteira já está cadastrada', fields: { address: 'Esta carteira já está cadastrada' } } },
+            { status: 409 },
+          ),
+        { once: true },
+      ),
+    )
+    await fill(user, second, { label: 'Reserva', address: ADDRESS_A })
     await user.click(second.getByRole('button', { name: 'Salvar carteira' }))
     expect(await second.findByText('Esta carteira já está cadastrada')).toBeInTheDocument()
     expect(second.getByLabelText(/Endereço da carteira/)).toHaveAttribute('aria-invalid', 'true')
@@ -149,6 +160,27 @@ describe('carteiras: cadastro, validação e edição', () => {
     await user.click(second.getByRole('button', { name: 'Salvar carteira' }))
     expect(await screen.findByText('Carteira cadastrada')).toBeInTheDocument()
     expect((await getWallets()).wallets.map((w) => w.kind)).toEqual(['primary', 'secondary'])
+  })
+
+  it('T003: secundária com o mesmo endereço da principal é bloqueada no cliente, sem requisição', async () => {
+    const user = userEvent.setup()
+    await loginAs(ANA)
+    let posts = 0
+    server.use(
+      http.post('*/api/wallets', () => {
+        posts += 1
+        return HttpResponse.json({ error: { code: 'SERVER_ERROR', message: 'não deveria ser chamado' } }, { status: 500 })
+      }),
+    )
+    renderApp()
+    await form('Carteira principal')
+    await user.click(screen.getByRole('button', { name: /Adicionar carteira secundária/ }))
+    const second = within(await form('Carteira secundária'))
+    await fill(user, second, { label: 'Reserva', address: '0x71c7656ec7ab88b098defb751b7401b5f6d8976f' })
+    await user.click(second.getByRole('button', { name: 'Salvar carteira' }))
+    expect(await second.findByText('Este endereço já é o da carteira principal')).toBeInTheDocument()
+    expect(second.getByLabelText(/Endereço da carteira/)).toHaveAttribute('aria-invalid', 'true')
+    expect(posts).toBe(0)
   })
 
   it('"Igual à carteira principal" copia endereço, rede e ENS para o formulário', async () => {

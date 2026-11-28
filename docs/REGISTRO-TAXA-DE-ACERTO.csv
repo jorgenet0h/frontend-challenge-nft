@@ -1,0 +1,3 @@
+# taxa_de_acerto_primeira_tentativa = (task_id distintos com tentativa_numero=1 E resultado=passou) / (task_id distintos tentados)
+# taxa atual: ainda sem tentativas
+task_id,titulo,gate_comando,tentativa_numero,resultado,causa_se_falhou,observacao,timestamp
