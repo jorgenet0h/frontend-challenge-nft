@@ -17,5 +17,13 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/**/*.d.ts', 'src/mocks/**'],
+      reporter: ['text-summary', 'text', 'lcov'],
+      // Mínimo exigido pelo CI (base medida: 93,4 / 90,0 / 90,8 / 94,6). Ver docs/CI.md.
+      thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
+    },
   },
 })
