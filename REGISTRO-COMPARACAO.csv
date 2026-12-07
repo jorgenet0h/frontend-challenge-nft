@@ -1,0 +1,18 @@
+achado,quem_achou,severidade,prioridade_final
+"Teste 'concorda com hasActiveFilters' nao chama hasActiveFilters (contar-filtros.test.ts:27)","claude-principal;revisor-sinais-ia","media (claude) / baixa (agente)",media
+"countActiveFilters duplica a lista de campos de hasActiveFilters (search.ts:103)","claude-principal;revisor-sinais-ia",baixa,baixa
+"countActiveFilters e codigo morto em producao: so os testes usam (search.ts:103)",revisor-sinais-ia,media,media
+"docs/PENDENCIAS.md diz que S8 'Falta' e que nao existe .github/, dentro do PR que adiciona .github/",claude-principal,media,media
+"docs/PENDENCIAS.md cita nome de repositorio privado em repo publico",claude-principal,baixa,baixa
+"Cobertura minima de branches 90 com base 90,04: folga de 0,04 e gate fragil (vitest.config.ts:26)","claude-principal;revisor-sinais-ia",media,media
+"Actions fixadas por tag movel @v4 e nao por SHA (ci.yml)","claude-principal;revisor-seguranca-ia","baixa (claude) / media (agente)",baixa
+"push + pull_request sem filtro roda o CI em dobro (ci.yml:4-5)","claude-principal;revisor-sinais-ia",baixa,baixa
+"Job audit obrigatorio pode bloquear PRs por advisory novo sem relacao com o PR (ci.yml:68-76)",claude-principal,media,media
+"Jobs repetem checkout/setup-node/npm ci (ci.yml)","claude-principal;revisor-sinais-ia",baixa,baixa
+"Checkbox 'Igual a carteira principal' copia o endereco e o submit e bloqueado em seguida (wallet-form.tsx:57)",claude-principal,baixa,baixa
+"Job e2e roda em ubuntu com baselines de screenshot do Windows: tende a falhar sempre (inferencia, nao rodei)",revisor-sinais-ia,media,"baixa (nao bloqueia: continue-on-error; confirmar rodando)"
+"PR mistura 4 assuntos: CI, funcao sem uso, validacao de carteira e docs de planejamento",revisor-sinais-ia,media,media
+"actions/checkout sem persist-credentials: false (ci.yml:22)",revisor-seguranca-ia,baixa,baixa
+"Artefato playwright-report publico por 7 dias (ci.yml:91-96)",revisor-seguranca-ia,baixa,baixa
+"@vitest/coverage-v8 com ^ e nao versao exata (package.json:51)",revisor-seguranca-ia,baixa,"baixa (lockfile e npm ci mitigam)"
+"Prop main opcional e mais larga que o uso real (wallet-form.tsx:34)",revisor-sinais-ia,baixa,baixa
