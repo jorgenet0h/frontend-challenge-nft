@@ -30,3 +30,5 @@ playwright-report
 coverage
 lighthouse/.tmp
 .env.local
+
+.vercel
